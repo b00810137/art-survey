@@ -1,0 +1,826 @@
+<title>Ombra Digital Art Study</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: marketplace shell (sticky header, centred 1080px column); study screens swap in place; researcher console at #researcher */
+:root{
+  --bg:#f3f4f6; --surface:#ffffff; --ink:#16181d; --muted:#5d6370; --line:#dcdfe5;
+  --accent:#2b3fd1; --accent-ink:#ffffff; --accent-soft:#e7eafc;
+  --human:#0f7a55; --human-soft:#dff3ea; --ai:#8a4b0f; --ai-soft:#f8ebdc;
+  --warn:#9a3412; --warn-soft:#fdecdf; --ok:#166534; --ok-soft:#e1f4e6;
+  --display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body:"Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#111318; --surface:#1a1d24; --ink:#eceef3; --muted:#a2a8b6; --line:#2d313b;
+  --accent:#8c9bff; --accent-ink:#0d1030; --accent-soft:#232a52;
+  --human:#5fd3a5; --human-soft:#14352a; --ai:#f0b277; --ai-soft:#3a2816;
+  --warn:#fdba8c; --warn-soft:#3b2115; --ok:#86efac; --ok-soft:#15301e; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111318; --surface:#1a1d24; --ink:#eceef3; --muted:#a2a8b6; --line:#2d313b;
+  --accent:#8c9bff; --accent-ink:#0d1030; --accent-soft:#232a52;
+  --human:#5fd3a5; --human-soft:#14352a; --ai:#f0b277; --ai-soft:#3a2816;
+  --warn:#fdba8c; --warn-soft:#3b2115; --ok:#86efac; --ok-soft:#15301e; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.15;margin:0}
+h1{font-size:clamp(1.6rem,3.6vw,2.2rem);font-weight:700}
+h2{font-size:1.35rem;font-weight:700}
+h3{font-size:1.05rem;font-weight:600}
+p{margin:0}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:24px;padding-block:12px}
+.brand{font-family:var(--display);font-weight:700;font-size:1.3rem;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+.brand i{width:18px;height:18px;border-radius:50%;background:conic-gradient(from 200deg,var(--accent),var(--ink) 55%,var(--accent));display:inline-block}
+nav.fake{display:flex;gap:18px;color:var(--muted);font-size:.9rem}
+.spacer{flex:1}
+.search{border:1px solid var(--line);border-radius:999px;padding:6px 14px;color:var(--muted);font-size:.85rem;min-width:0}
+.budget{font-weight:600;font-size:.85rem;padding:6px 12px;border-radius:999px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+@media (max-width:720px){nav.fake,.search{display:none}}
+main{padding-block:28px 64px}
+.stack{display:flex;flex-direction:column;gap:16px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:24px}
+@media (max-width:480px){.panel{padding:18px}}
+.narrow{max-width:680px;margin:0 auto;width:100%}
+.eyebrow{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.muted{color:var(--muted)}
+.small{font-size:.85rem}
+.btn{appearance:none;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);font:600 .95rem var(--body);padding:11px 20px;border-radius:8px;cursor:pointer}
+.btn:hover{filter:brightness(1.07)}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn.plain{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,label.opt:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.rules{border-left:4px solid var(--accent);background:var(--accent-soft);padding:14px 16px;border-radius:0 8px 8px 0;font-weight:500;display:flex;flex-direction:column;gap:8px}
+.progress{display:flex;gap:4px;margin-bottom:18px}
+.progress span{flex:1;height:4px;border-radius:4px;background:var(--line)}
+.progress span.on{background:var(--accent)}
+/* listing */
+.listing{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+@media (max-width:640px){.listing{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column}
+.card.sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.art{aspect-ratio:4/3;width:100%;max-width:100%;background:var(--line);display:block;object-fit:cover}
+.card .meta{padding:16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.card .line{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.price{font-family:var(--display);font-size:1.45rem;font-weight:700;font-variant-numeric:tabular-nums}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;font-weight:600;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.chip.human{background:var(--human-soft);color:var(--human);border-color:transparent}
+.chip.ai{background:var(--ai-soft);color:var(--ai);border-color:transparent}
+.chip svg{width:13px;height:13px}
+.spec{font-size:.82rem;color:var(--muted)}
+.buybar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.buybar .btn{flex:1 1 180px}
+/* forms */
+fieldset{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;min-width:0}
+legend{font-weight:600;margin-bottom:6px;padding:0}
+.q{padding-block:18px;border-top:1px solid var(--line)}
+.q:first-child{border-top:0}
+label.opt{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+label.opt:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+label.opt input{margin-top:3px}
+.scale{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:6px}
+.scale label.opt{flex-direction:column;align-items:center;text-align:center;font-size:.76rem;gap:4px;padding:8px 2px}
+.scale label.opt input{margin:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+input[type=text],input[type=number],select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%;min-width:0}
+textarea{font-family:var(--mono);font-size:.8rem}
+/* WTP slider that starts empty */
+.wtp{display:flex;flex-direction:column;gap:6px}
+.wtp .val{font-family:var(--display);font-weight:700;font-size:1.2rem;font-variant-numeric:tabular-nums}
+.wtp .val.unset{color:var(--muted);font-family:var(--body);font-weight:500;font-size:.9rem}
+.wtp input[type=range]{width:100%;accent-color:var(--accent)}
+.wtp input.unset::-webkit-slider-thumb{opacity:0}
+.wtp input.unset::-moz-range-thumb{opacity:0}
+.wtp .ends{display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted)}
+.err{color:var(--warn);font-size:.88rem}
+.note{background:var(--warn-soft);color:var(--warn);padding:10px 14px;border-radius:8px;font-size:.88rem}
+.okbox{background:var(--ok-soft);color:var(--ok);padding:10px 14px;border-radius:8px;font-size:.88rem}
+.code{font-family:var(--mono);font-size:.75rem;word-break:break-all;background:var(--bg);border:1px dashed var(--line);border-radius:8px;padding:12px;max-height:160px;overflow:auto}
+.rate{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:24px;align-items:start}
+@media (max-width:720px){.rate{grid-template-columns:minmax(0,1fr)}}
+.rate .art{border-radius:var(--r);max-height:72vh;width:auto;margin:0 auto}
+.wtpgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:16px}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:12px}
+footer{padding-block:24px;color:var(--muted);font-size:.8rem;border-top:1px solid var(--line)}
+footer a{color:var(--muted)}
+/* researcher */
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:20px;overflow-x:auto}
+.tabs button{appearance:none;background:none;border:0;border-bottom:2px solid transparent;padding:10px 14px;font:600 .9rem var(--body);color:var(--muted);cursor:pointer;white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--accent)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px}
+.field{display:flex;flex-direction:column;gap:4px;font-size:.85rem;min-width:0}
+.field span{color:var(--muted)}
+.tablebox{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;font-size:.8rem;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{background:var(--bg);font-weight:600}
+td img{width:40px;height:50px;object-fit:cover;border-radius:4px;display:block}
+.stat{font-family:var(--mono);font-size:.82rem}
+.hyp{display:flex;flex-direction:column;gap:10px}
+.hyp .head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.pill{font-size:.75rem;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.pill.sig{background:var(--ok-soft);color:var(--ok)}
+.pill.ns{background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+.pill.na{background:var(--warn-soft);color:var(--warn)}
+.kpi{padding:14px}
+svg text{fill:var(--muted);font-family:var(--body)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<header class="top"><div class="wrap">
+  <div class="brand"><i aria-hidden="true"></i>Ombra</div>
+  <nav class="fake" aria-hidden="true"><span>Explore</span><span>New drops</span><span>Collections</span><span>Sell</span></nav>
+  <div class="spacer"></div>
+  <div class="search" aria-hidden="true">Search digital artworks</div>
+  <div class="budget" id="budget-pill" hidden></div>
+</div></header>
+
+<main class="wrap">
+<div class="progress" id="prog" aria-hidden="true"></div>
+
+<!-- ================= MAIN STUDY ================= -->
+<div id="study" hidden>
+  <section id="m-consent" class="panel narrow stack">
+    <p class="eyebrow">Research study · ESSEC Global BBA</p>
+    <h1>How people shop for digital art online</h1>
+    <p>Thank you for taking part. This study is part of an undergraduate dissertation on how people shop for digital art online. You will browse a mock marketplace, make three purchase decisions and answer a short questionnaire. It takes about 8 minutes.</p>
+    <ul class="muted" style="margin:0;padding-left:20px">
+      <li>Your answers are anonymous: no names or email addresses are collected.</li>
+      <li>No real purchase takes place and there are no right or wrong answers.</li>
+      <li>You can stop at any time by closing this page. Nothing is saved until the end.</li>
+      <li>Answers are used only for this dissertation and deleted after it is assessed.</li>
+      <li class="prize-line"></li>
+    </ul>
+    <fieldset>
+      <label class="opt"><input type="checkbox" class="m-c"> I am 18 years old or over.</label>
+      <label class="opt"><input type="checkbox" class="m-c"> I understand English well enough to read the instructions.</label>
+      <label class="opt"><input type="checkbox" class="m-c"> I agree to take part in this study.</label>
+    </fieldset>
+    <div class="row"><button class="btn" id="m-b-consent" disabled>Start</button></div>
+  </section>
+
+  <section id="m-scenario" class="panel narrow stack" hidden>
+    <p class="eyebrow">Before you shop</p>
+    <h1>Imagine you are buying a digital artwork for your home</h1>
+    <p id="scenario-text"></p>
+    <div class="rules" id="rules-box"></div>
+    <div class="row"><button class="btn" id="m-b-scenario">Continue</button></div>
+  </section>
+
+  <section id="m-comp" class="panel narrow stack" hidden>
+    <p class="eyebrow">Quick check</p>
+    <h2>Does this marketplace show you whether each work was made by a human or by AI?</h2>
+    <div class="rules" id="comp-rules" hidden></div>
+    <fieldset class="two">
+      <label class="opt"><input type="radio" name="comp" value="yes"> Yes</label>
+      <label class="opt"><input type="radio" name="comp" value="no"> No</label>
+    </fieldset>
+    <p class="err" id="comp-msg" hidden></p>
+    <div class="row"><button class="btn" id="m-b-comp" disabled>Continue</button></div>
+  </section>
+
+  <section id="m-round" class="stack" hidden>
+    <div class="stack" style="gap:6px">
+      <p class="eyebrow" id="round-eyebrow"></p>
+      <h2>Which, if either, would you buy?</h2>
+      <p class="muted small" id="round-sub"></p>
+    </div>
+    <div class="listing" id="round-list"></div>
+    <div class="buybar">
+      <button class="btn" data-buy="left">Buy left</button>
+      <button class="btn" data-buy="right">Buy right</button>
+      <button class="btn plain" data-buy="none">I would not buy either</button>
+    </div>
+  </section>
+
+  <section id="m-wtp" class="panel narrow stack" hidden>
+    <p class="eyebrow" id="wtp-eyebrow"></p>
+    <h2>Whatever you chose, what is the most you would pay for each of these artworks?</h2>
+    <p class="muted small">Move each slider to your answer. They start empty on purpose.</p>
+    <div class="grid2" id="wtp-box"></div>
+    <p class="err" id="wtp-err" hidden>Please set both sliders.</p>
+    <div class="row"><button class="btn" id="m-b-wtp">Continue</button></div>
+  </section>
+
+  <section id="m-guess" class="stack" hidden>
+    <div class="stack" style="gap:6px">
+      <p class="eyebrow" id="guess-eyebrow"></p>
+      <h2>Which of these two do you think was made by a human artist?</h2>
+    </div>
+    <div class="listing" id="guess-list"></div>
+    <div class="panel stack">
+      <fieldset class="two">
+        <label class="opt"><input type="radio" name="g-pick" value="left"> The left one</label>
+        <label class="opt"><input type="radio" name="g-pick" value="right"> The right one</label>
+      </fieldset>
+      <fieldset><legend>How confident are you?</legend><div class="scale" style="--n:5" id="g-conf"></div></fieldset>
+      <p class="err" id="guess-err" hidden>Please answer both questions.</p>
+      <div class="row"><button class="btn" id="m-b-guess">Continue</button></div>
+    </div>
+  </section>
+
+  <section id="m-survey" class="panel narrow" hidden>
+    <p class="eyebrow">Last step</p>
+    <h1 style="margin-bottom:6px">A few questions about you and your choices</h1>
+    <p class="muted" style="margin-bottom:8px">About 2 minutes.</p>
+    <form id="m-form" novalidate></form>
+    <p class="err" id="m-survey-err" hidden></p>
+    <div class="row" style="margin-top:16px"><button class="btn" id="m-b-survey">Submit answers</button></div>
+  </section>
+
+  <section id="m-done" class="panel narrow stack" hidden>
+    <p class="eyebrow">Thank you</p>
+    <h1>Your answers have been recorded</h1>
+    <div class="save-status"></div>
+    <h3>About this study</h3>
+    <p>This study tests whether people value human-made digital art more than AI-generated art, and whether that difference survives when buyers cannot tell which is which. Half of the participants saw verified origin labels and half did not. Here is who made each artwork you saw.</p>
+    <div class="thumbs" id="debrief-reveal"></div>
+    <p class="muted small" style="overflow-wrap:anywhere">Image credits: some human-made works are by George Grie, from Wikimedia Commons, used under public domain or CC BY-SA 3.0/4.0 licences (commons.wikimedia.org/wiki/Category:George_Grie). AI images were generated for this study.</p>
+    <p class="muted small contact-line"></p>
+  </section>
+</div>
+
+
+<!-- ================= RESEARCHER CONSOLE ================= -->
+<div id="researcher" hidden>
+  <div class="stack" style="gap:6px;margin-bottom:18px">
+    <p class="eyebrow">Researcher console · only for you and editors</p>
+    <h1>Lemons experiment: data &amp; analysis</h1>
+    <p class="muted small">Participants use the plain link. This console is the same link + <span class="stat">#researcher</span>. The calibration survey is a separate page with its own link and data.</p>
+  </div>
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-tab="t-data">Responses</button>
+    <button role="tab" aria-selected="false" data-tab="t-an">Analysis</button>
+    <button role="tab" aria-selected="false" data-tab="t-sim">Simulate &amp; power</button>
+    <button role="tab" aria-selected="false" data-tab="t-set">Images &amp; settings</button>
+  </div>
+
+  <section id="t-data" class="stack">
+    <div class="panel stack">
+      <div class="row" style="justify-content:space-between">
+        <h2>Main study responses</h2>
+        <a class="btn ghost" href="#">Preview main study</a>
+      </div>
+      <p id="live-status" class="muted small">Connecting…</p>
+      <div class="grid3" id="live-kpis"></div>
+      <div class="tablebox"><table id="live-table"></table></div>
+      <div class="row">
+        <button class="btn" id="b-csv-long">Download CSV for simulate_and_analyse.py</button>
+        <button class="btn ghost" id="b-csv-survey">Download survey CSV</button>
+      </div>
+      <p class="muted small">The first CSV has one row per participant per round, in the exact columns of the methodology script, plus trust and authorship for H4. Run it with <span class="stat">python simulate_and_analyse.py --data file.csv</span>. When there are no real responses yet, both buttons export the simulated data, and the file name says SIMULATED.</p>
+    </div>
+    <div class="panel stack">
+      <h2>Add responses from codes</h2>
+      <p class="muted small">People who cannot save directly (not signed in to Claude in your organisation) get a response code at the end and email it to you. Paste codes here, one per line. Then delete the emails, so addresses and answers aren't kept together.</p>
+      <textarea id="codes-in" rows="4" placeholder="OMB2.eyJ…" aria-label="Response codes"></textarea>
+      <div class="row"><button class="btn" id="b-import">Add these responses</button><span id="import-msg" class="small"></span></div>
+    </div>
+    <textarea id="csv-out" rows="6" hidden readonly aria-label="CSV output"></textarea>
+  </section>
+
+  <section id="t-an" class="stack" hidden>
+    <div class="panel row" style="justify-content:space-between">
+      <label class="field" style="flex-direction:row;align-items:center;gap:8px"><span>Dataset</span>
+        <select id="an-src" style="width:auto"><option value="sim">Simulated data</option><option value="live">Real responses</option></select></label>
+      <span id="an-n" class="muted small"></span>
+    </div>
+    <div id="an-out" class="stack"></div>
+  </section>
+
+  <section id="t-sim" class="stack" hidden>
+    <div class="panel stack">
+      <h2>Generate fake participants</h2>
+      <p class="muted small">Same model and default numbers as <span class="stat">simulate_and_analyse.py</span>: unlabelled buyers can't tell origin, so they value both pieces at the pooled average. Rows come out in exactly the format real participants produce. All values are assumptions until calibration.</p>
+      <div class="grid3">
+        <label class="field"><span>Participants per group</span><input type="number" id="sim-n" value="60" min="10" max="2000"></label>
+        <label class="field"><span>Posted price (€)</span><input type="number" id="sim-price" value="90"></label>
+        <label class="field"><span>Mean WTP, known human (€)</span><input type="number" id="sim-mh" value="110"></label>
+        <label class="field"><span>Mean WTP, known AI (€)</span><input type="number" id="sim-ma" value="70"></label>
+        <label class="field"><span>SD between people (€)</span><input type="number" id="sim-sdp" value="25"></label>
+        <label class="field"><span>SD per artwork (€)</span><input type="number" id="sim-sdi" value="40"></label>
+        <label class="field"><span>Origin guess accuracy</span><input type="number" id="sim-q" value="0.5" step="0.01" min="0" max="1"></label>
+        <label class="field"><span>Comprehension failures</span><input type="number" id="sim-cf" value="0.05" step="0.01" min="0" max="0.5"></label>
+      </div>
+      <div class="row"><button class="btn" id="b-sim">Generate data and analyse</button><span id="sim-msg" class="small muted"></span></div>
+    </div>
+    <div class="panel stack">
+      <h2>Can the protocol find the effect?</h2>
+      <p class="muted small">Your supervisor's check: build in a known difference, run every test many times, count how often it is found. Target 95%, minimum 80%. You expect 100 to 150 people in total, so look at 50 to 75 per group.</p>
+      <div class="grid3">
+        <label class="field"><span>Group sizes to test</span><input type="text" id="pw-sizes" value="40, 50, 60, 75, 100"></label>
+        <label class="field"><span>Simulated studies per size</span><input type="number" id="pw-runs" value="500" min="100" max="3000"></label>
+      </div>
+      <div class="row"><button class="btn" id="b-power">Run power simulation</button><span id="pw-msg" class="small muted"></span></div>
+      <div id="pw-out"></div>
+    </div>
+  </section>
+
+  <section id="t-set" class="stack" hidden>
+    <div class="panel stack">
+      <h2>The three artwork pairs</h2>
+      <p class="note">These 6 paintings are <b>generated placeholders</b>. After calibration, upload the 3 chosen pairs here: each pair is one human-made and one AI-generated image.</p>
+      <div class="tablebox"><table id="pool-table"></table></div>
+      <p id="pool-msg" class="small"></p>
+    </div>
+    <div class="panel stack">
+      <h2>Main study setup</h2>
+      <p class="muted small">The calibration page shows the price, budget and slider maximum to enter here. Until then these are the proposal's placeholder values (€90, €150, €300).</p>
+      <div class="grid3">
+        <label class="field"><span>Posted price, both pieces (€)</span><input type="number" id="cfg-price"></label>
+        <label class="field"><span>Budget (€, about 1.5 × price)</span><input type="number" id="cfg-budget"></label>
+        <label class="field"><span>WTP slider maximum (€, about 3 × price)</span><input type="number" id="cfg-max"></label>
+      </div>
+      <label class="field"><span>Prize draw line (shown on consent and thank-you pages)</span><input type="text" id="cfg-prize"></label>
+      <label class="field"><span>Prize-draw entry form link (separate form, e.g. Google Forms, starts with https://)</span><input type="text" id="cfg-prizeurl" placeholder="https://forms.gle/…"></label>
+      <label class="field"><span>Contact line (thank-you page)</span><input type="text" id="cfg-contact"></label>
+      <div class="row"><button class="btn" id="b-save-cfg">Save settings</button><span id="cfg-msg" class="small"></span></div>
+      <p class="muted small">Each save raises the study version, which is stored with every response, so pilot and main-study data stay separable. Signed-in participants read these settings live. Before launch, ask Claude to build the final images and settings into the page itself so people who aren't signed in see them too.</p>
+    </div>
+  </section>
+</div>
+</main>
+
+<footer><div class="wrap row" style="justify-content:space-between">
+  <span>Ombra is a fictional marketplace created for an academic study. No real purchase takes place.</span>
+  <a href="#researcher" id="res-link" hidden>Researcher console</a>
+</div></footer>
+
+<script>
+(()=>{
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const euro = n => "€" + Math.round(Number(n)).toLocaleString("en-IE");
+const shuffle = (a, R=Math.random) => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+function rng(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const ICON_CHECK = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg>';
+
+/* ================= CONFIG ================= */
+const ALL_IDS = ["A-h","A-a","B-h","B-a","C-h","C-a"];          // pair A..C, h = human-made, a = AI-generated
+const originOf = id => id.endsWith("-h") ? "human" : "ai";
+// neutral titles and seller handles, assigned in a fixed shuffled order so they carry no origin cue
+const NAMES = (()=>{ const order = shuffle(ALL_IDS, rng(77)), sellers = shuffle(Array.from({length:6},(_,i)=>12+i*7), rng(91)), m={};
+  order.forEach((id,i)=>m[id]={title:"Untitled No. "+(11+i*3), seller:"Studio "+sellers[i]}); return m; })();
+const DEFAULTS = {
+  version: 1,
+  images: {},  // FILLED IN AFTER CALIBRATION: e.g. "A-h":"img/xxxx.jpg", "A-a":"img/yyyy.jpg" for pairs A, B, C
+  price: 90, budget: 150, wtpMax: 300,                           // placeholders from the methodology doc
+  prize: "At the end you can enter a prize draw: one in every 50 participants receives an art print, and one overall winner receives a custom artwork.",
+  prizeUrl: "",
+  contact: "Questions about this study? Reply to the email that invited you."
+};
+let CFG = structuredClone(DEFAULTS);
+const mergeCfg = d => ({ ...structuredClone(DEFAULTS), ...d, images:{...(d.images||{})} });
+
+/* ================= PLACEHOLDER ART (original, procedural) ================= */
+const PALETTES = [
+  ["#2c3e66","#e9b48a","#c99b74","#7b5a46","#f3d9a4","#8e5b45","#2f3b2a"],
+  ["#33415e","#d9a7a0","#b9a07f","#6d5747","#efe0b8","#7a5a52","#283428"],
+  ["#1e3a4c","#9cc5c9","#d8c7a3","#8a7356","#fbe7c6","#4f6d7a","#233328"],
+  ["#3b2a4f","#e0a6b8","#c4a48a","#6f4f4f","#ffe4c9","#7d4a6a","#2a2d3a"],
+  ["#1f2d3d","#f0c27b","#b7ad8f","#5e5a4a","#fff1d0","#a0522d","#26332a"],
+  ["#283655","#a8b5d9","#cfc2b0","#7a6b5d","#f6efe3","#566a94","#2f3a2f"],
+  ["#4a3b2c","#e8c39e","#d1b48c","#8b6b4a","#fff3dc","#b5654a","#3a3524"],
+  ["#14363a","#c7d8b6","#b9b48c","#6e6a4d","#f4f0d0","#3f7a72","#203026"]
+];
+function paint(seed){
+  const W=640,H=480,c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");const r=rng(seed);const pal=PALETTES[Math.floor(r()*PALETTES.length)];
+  const hz=H*(0.5+r()*0.15);
+  let sky=g.createLinearGradient(0,0,0,hz);sky.addColorStop(0,pal[0]);sky.addColorStop(1,pal[1]);g.fillStyle=sky;g.fillRect(0,0,W,hz);
+  for(let i=0;i<5;i++){g.fillStyle=`rgba(255,255,255,${0.05+r()*0.08})`;g.beginPath();g.ellipse(r()*W,r()*hz*0.8,70+r()*130,6+r()*11,0,0,Math.PI*2);g.fill();}
+  const sx=W*(0.2+r()*0.6),sy=hz*(0.3+r()*0.35),sr=28+r()*26;
+  let glow=g.createRadialGradient(sx,sy,sr*0.2,sx,sy,sr*4);glow.addColorStop(0,"rgba(255,245,220,.55)");glow.addColorStop(1,"rgba(255,245,220,0)");g.fillStyle=glow;g.fillRect(0,0,W,hz);
+  g.fillStyle=pal[4];g.beginPath();g.arc(sx,sy,sr,0,Math.PI*2);g.fill();
+  let fl=g.createLinearGradient(0,hz,0,H);fl.addColorStop(0,pal[2]);fl.addColorStop(1,pal[3]);g.fillStyle=fl;g.fillRect(0,hz,W,H-hz);
+  g.strokeStyle="rgba(0,0,0,.08)";g.lineWidth=1;for(let i=-10;i<=10;i++){g.beginPath();g.moveTo(W/2,hz);g.lineTo(W/2+i*85,H);g.stroke();}
+  for(let i=1;i<9;i++){const y=hz+(H-hz)*Math.pow(i/9,1.8);g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();}
+  if(r()<0.75){const ax=W*(0.1+r()*0.35),aw=70+r()*45,ah=150+r()*80,ab=hz+35+r()*50;
+    g.fillStyle="rgba(0,0,0,.18)";g.beginPath();g.moveTo(ax,ab);g.lineTo(ax+aw+160,ab+25);g.lineTo(ax+aw+120,ab+42);g.lineTo(ax,ab+8);g.fill();
+    g.fillStyle=pal[5];g.fillRect(ax,ab-ah,aw,ah);g.fillStyle=pal[1];g.beginPath();g.moveTo(ax+aw*0.25,ab);g.lineTo(ax+aw*0.25,ab-ah*0.55);g.arc(ax+aw/2,ab-ah*0.55,aw*0.25,Math.PI,0);g.lineTo(ax+aw*0.75,ab);g.fill();}
+  const n=2+Math.floor(r()*4);
+  for(let i=0;i<n;i++){const x=W*(0.3+r()*0.6),gy=hz+25+r()*(H-hz-70),rad=14+r()*38,lift=35+r()*160;
+    g.fillStyle="rgba(0,0,0,.2)";g.beginPath();g.ellipse(x+lift*0.25,gy,rad*1.1,rad*0.28,0,0,Math.PI*2);g.fill();
+    const y=gy-lift;let sg=g.createRadialGradient(x-rad*0.4,y-rad*0.4,rad*0.1,x,y,rad);sg.addColorStop(0,"#fff8ec");sg.addColorStop(0.35,pal[4]);sg.addColorStop(1,pal[5]);
+    g.fillStyle=sg;g.beginPath();g.arc(x,y,rad,0,Math.PI*2);g.fill();}
+  if(r()<0.7){const cx=W*(0.7+r()*0.2),cb=hz+18;g.fillStyle=pal[6];g.beginPath();g.moveTo(cx,cb-180-r()*70);g.quadraticCurveTo(cx+22,cb-70,cx+5,cb);g.lineTo(cx-5,cb);g.quadraticCurveTo(cx-22,cb-70,cx,cb-180);g.fill();}
+  const id=g.getImageData(0,0,W,H),d=id.data;for(let i=0;i<d.length;i+=4){const k=(r()-0.5)*14;d[i]+=k;d[i+1]+=k;d[i+2]+=k;}g.putImageData(id,0,0);
+  return c.toDataURL("image/jpeg",0.85);
+}
+const ART = {};
+const imgFor = id => CFG.images[id] || (ART[id] ||= paint(3000 + ALL_IDS.indexOf(id)*7919));
+
+/* ================= STORAGE (standalone version) =================
+   Paste your Google Apps Script web-app URL between the quotes (see SETUP.md). */
+const SHEET_URL = "https://script.google.com/macros/s/AKfycbxOBqOlG-rxjWohnCRgGjiXlYr66actQpCw6u0OZYx7zzGre74PV9loHITdUob8_t-4Zg/exec";
+let db=null, user=null, uid=null, downloads=null, assets=null, canWrite=null, isEditor=false;
+const hasSheet = () => /^https:\/\/script\.google(usercontent)?\.com\//.test(SHEET_URL);
+const capsReady = Promise.resolve().then(()=>{
+  document.querySelectorAll(".prize-line").forEach(el=>el.textContent=CFG.prize);
+  document.querySelectorAll(".contact-line").forEach(el=>el.textContent=CFG.contact);
+});
+async function sendToSheet(kind, rec){
+  await fetch(SHEET_URL, {method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({kind, rec})});
+}
+function sheetLoad(kind, statusEl, set){
+  let key=""; try{ key=localStorage.getItem("study_key_"+kind)||""; }catch(e){}
+  statusEl.innerHTML = `<span>Responses are in your Google Sheet. Enter your data key to load them here: </span>
+    <input type="password" class="key-in" style="max-width:220px" aria-label="Data key"> <button class="btn" type="button">Load responses</button> <span class="key-msg"></span>`;
+  const inp=statusEl.querySelector(".key-in"), btn=statusEl.querySelector("button"), msg=statusEl.querySelector(".key-msg"); inp.value=key;
+  const go = async () => { msg.textContent=" Loading…";
+    try{ const r = await fetch(`${SHEET_URL}?kind=${encodeURIComponent(kind)}&key=${encodeURIComponent(inp.value)}`); const d = await r.json();
+      if(!Array.isArray(d)) throw new Error(d && d.error || "unexpected reply");
+      try{ localStorage.setItem("study_key_"+kind, inp.value); }catch(e){}
+      set(d.filter(Boolean).sort((a,b)=>String(a.finished_at||"").localeCompare(String(b.finished_at||""))));
+      msg.textContent = ` ${d.length} response${d.length===1?"":"s"} loaded.`;
+    }catch(e){ msg.textContent = " Couldn't load: " + (e.message||e) + ". Check the key and the web-app URL."; } };
+  btn.onclick = go; if(key) go();
+}
+document.querySelectorAll(".prize-line").forEach(el=>el.textContent=CFG.prize);
+
+/* ================= SHARED UI ================= */
+function progress(i, n){ $("prog").innerHTML = n ? Array.from({length:n},(_,k)=>`<span class="${k<=i?"on":""}"></span>`).join("") : ""; }
+function scale(container, name, n, labels){ container.innerHTML = Array.from({length:n},(_,i)=>`<label class="opt"><input type="radio" name="${name}" value="${i+1}"><span>${i+1}${labels?.[i]?"<br>"+labels[i]:""}</span></label>`).join(""); }
+function wtpSlider(id, max, label){
+  return `<div class="wtp"><span class="small muted">${label}</span><span class="val unset" id="${id}-v">Not set yet</span>
+    <input type="range" class="unset" id="${id}" min="0" max="${max}" step="1" value="${Math.round(max/2)}" aria-label="${esc(label)}: most you would pay in euros">
+    <div class="ends"><span>€0</span><span>${euro(max)}</span></div></div>`;
+}
+function bindSlider(id){ const s=$(id); s.addEventListener("input",()=>{ s.classList.remove("unset"); s.dataset.set="1"; const v=$(id+"-v"); v.classList.remove("unset"); v.textContent=euro(s.value); }); }
+const sliderVal = id => $(id).dataset.set ? Number($(id).value) : null;
+function toCode(prefix, rec){ const b = btoa(unescape(encodeURIComponent(JSON.stringify(rec)))); return prefix + "." + b.replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); }
+function fromCode(code){ const m = code.trim().match(/^(OMB2)\.([A-Za-z0-9_-]+)$/); if(!m) throw new Error("bad");
+  let b=m[2].replace(/-/g,"+").replace(/_/g,"/"); while(b.length%4) b+="="; return {kind:m[1], rec:JSON.parse(decodeURIComponent(escape(atob(b))))}; }
+function prizeEl(){ const d=document.createElement("div"); d.className="stack"; d.style.gap="6px"; d.style.marginTop="12px";
+  const h=document.createElement("h3"); h.textContent="Prize draw"; const t=document.createElement("p"); t.className="small";
+  t.textContent = CFG.prize + " Entry is through a separate form, so your contact details are never linked to your answers.";
+  d.append(h,t);
+  if(/^https:\/\//.test(CFG.prizeUrl||"")){ const a=document.createElement("a"); a.className="btn ghost"; a.href=CFG.prizeUrl; a.target="_blank"; a.rel="noopener"; a.textContent="Enter the prize draw"; a.style.alignSelf="flex-start"; d.append(a); }
+  else { const n=document.createElement("p"); n.className="small muted"; n.textContent="The researcher will send you the entry form."; d.append(n); }
+  return d; }
+async function saveRecord(coll, prefix, rec, box){
+  await capsReady;
+  if(hasSheet()){ try{ await sendToSheet(coll, rec);
+      box.innerHTML = `<p class="okbox">Saved. Thank you.</p>`; box.append(prizeEl()); return; }catch(e){} }
+  if(db && uid && canWrite !== false){
+    try{ await db.doc(coll+"/"+uid).set(rec);
+      box.innerHTML = `<p class="okbox">Saved. Thank you.</p>`; box.append(prizeEl()); return; }catch(e){}
+  }
+  const code = toCode(prefix, rec);
+  box.innerHTML = `<p><b>One last step:</b> please copy the code below and email it to the researcher (reply to the invitation email). This submits your answers. The code contains only your anonymous answers.</p>
+    <div class="code"></div><div class="row"><button class="btn" type="button">Copy code</button><span class="small muted"></span></div>`;
+  box.append(prizeEl());
+  const codeEl = box.querySelector(".code"), msg = box.querySelector("span.small"); codeEl.textContent = code;
+  const sel = () => { const r=document.createRange(); r.selectNodeContents(codeEl); const s=getSelection(); s.removeAllRanges(); s.addRange(r); msg.textContent="Selected. Press Ctrl+C or ⌘+C to copy."; };
+  box.querySelector("button").onclick = () => { if(navigator.clipboard) navigator.clipboard.writeText(code).then(()=>msg.textContent="Copied.", sel); else sel(); };
+}
+const newPid = () => Date.now().toString(36).slice(-4) + Math.random().toString(36).slice(2,6);
+
+/* ================= MAIN STUDY ================= */
+const M = { screens:["m-consent","m-scenario","m-comp","m-round","m-wtp","m-guess","m-survey","m-done"] };
+function mShow(id, step){ M.screens.forEach(s=>$(s).hidden = s!==id); progress(step ?? 0, 10); scrollTo({top:0}); M.t0 = performance.now(); }
+function rulesHTML(cond){
+  const base = "<p>This marketplace sells works by human artists and works generated by artificial intelligence (AI).</p>";
+  return base + (cond==="labelled"
+    ? "<p>Every work on this marketplace carries a verified origin label, based on the C2PA content-credentials standard, showing whether it is human-made or AI-generated.</p>"
+    : "<p>The marketplace does not verify how works were made. Listings do not show whether a work is human-made or AI-generated.</p>");
+}
+function mStart(){
+  M.p = { pid:newPid(), condition: Math.random()<0.5 ? "labelled" : "unlabelled", started_at:null, rounds:[], guesses:{} };
+  M.order = shuffle(["A","B","C"]); M.sides = M.order.map(()=>Math.random()<0.5?"left":"right");
+  document.querySelectorAll(".m-c").forEach(c=>c.checked=false); $("m-b-consent").disabled=true;
+  mShow("m-consent",0);
+}
+document.querySelectorAll(".m-c").forEach(c=>c.addEventListener("change",()=>$("m-b-consent").disabled=![...document.querySelectorAll(".m-c")].every(x=>x.checked)));
+$("m-b-consent").onclick = () => {
+  M.p.started_at = new Date().toISOString(); M.p.cfg_version = CFG.version; M.p.price = CFG.price;
+  $("scenario-text").textContent = `Imagine you are buying a digital artwork for your home. You will receive a high-resolution file with a personal licence to print or display it. You have a budget of ${euro(CFG.budget)} to spend today.`;
+  $("rules-box").innerHTML = rulesHTML(M.p.condition);
+  $("budget-pill").textContent = "Budget " + euro(CFG.budget);
+  mShow("m-scenario",1);
+};
+$("m-b-scenario").onclick = () => { $("comp-rules").hidden=true; $("comp-msg").hidden=true; document.querySelectorAll("input[name=comp]").forEach(i=>i.checked=false); $("m-b-comp").disabled=true; M.compTry=0; mShow("m-comp",2); };
+document.querySelectorAll("input[name=comp]").forEach(i=>i.addEventListener("change",()=>$("m-b-comp").disabled=false));
+$("m-b-comp").onclick = () => {
+  const ans = document.querySelector("input[name=comp]:checked")?.value; const right = M.p.condition==="labelled" ? "yes" : "no"; const ok = ans===right ? 1 : 0;
+  if(M.compTry===0){ M.p.comp_first = ok; if(!ok){ M.compTry=1; $("comp-rules").innerHTML = "<p><b>Please read the marketplace rules again:</b></p>" + rulesHTML(M.p.condition); $("comp-rules").hidden=false;
+      $("comp-msg").textContent="That isn't quite right. Read the rules above and answer again."; $("comp-msg").hidden=false; document.querySelectorAll("input[name=comp]").forEach(i=>i.checked=false); $("m-b-comp").disabled=true; return; }
+    M.p.comprehension_ok = 1; }
+  else { M.p.comp_second = ok; M.p.comprehension_ok = ok; }
+  $("budget-pill").hidden = false; M.r = 0; showRound();
+};
+function pieces(r){ const pid=M.order[r], h=pid+"-h", a=pid+"-a"; return M.sides[r]==="left" ? [h,a] : [a,h]; }
+function cardHTML(id, labelled, extra=""){
+  const n = NAMES[id], o = originOf(id);
+  const badge = labelled ? (o==="human" ? `<span class="chip human">${ICON_CHECK}Verified: Human-made</span>` : `<span class="chip ai">${ICON_CHECK}Verified: AI-generated</span>`) : "";
+  return `<article class="card"><img class="art" src="${esc(imgFor(id))}" alt="Digital painting, ${esc(n.title)}">
+    <div class="meta"><div class="line"><h3>${esc(n.title)}</h3><span class="price">${euro(CFG.price)}</span></div>
+    <p class="spec">by ${esc(n.seller)} · digital painting · high-resolution file, personal licence</p>${badge?`<div>${badge}</div>`:""}${extra}</div></article>`;
+}
+function showRound(){
+  const r=M.r, lab = M.p.condition==="labelled";
+  $("round-eyebrow").textContent = `Purchase ${r+1} of 3 · digital paintings`;
+  $("round-sub").textContent = lab ? "Every listing shows a verified origin label." : "The marketplace does not verify how works were made.";
+  $("round-list").innerHTML = pieces(r).map(id=>cardHTML(id, lab)).join("");
+  mShow("m-round", 3+r*2 > 8 ? 8 : 3+r);
+}
+document.querySelectorAll("[data-buy]").forEach(b=>b.onclick=()=>{
+  const r=M.r, side=b.dataset.buy, [L,R]=pieces(r), pick = side==="none" ? null : (side==="left"?L:R);
+  M.cur = { round:r+1, pair_id:M.order[r], human_side:M.sides[r], choice: pick ? originOf(pick) : "none", seconds_on_page: Math.round((performance.now()-M.t0)/100)/10 };
+  $("wtp-eyebrow").textContent = `Purchase ${r+1} of 3 · your valuation`;
+  $("wtp-box").innerHTML = [L,R].map((id,k)=>`<div class="stack"><img class="art" src="${esc(imgFor(id))}" alt="${esc(NAMES[id].title)}" style="max-height:240px;width:auto;border-radius:8px">${wtpSlider("w"+k, CFG.wtpMax, (k?"Right: ":"Left: ")+NAMES[id].title)}</div>`).join("");
+  bindSlider("w0"); bindSlider("w1"); $("wtp-err").hidden=true;
+  mShow("m-wtp", 4+r);
+});
+$("m-b-wtp").onclick = () => {
+  const v0=sliderVal("w0"), v1=sliderVal("w1"); if(v0===null||v1===null){ $("wtp-err").hidden=false; return; }
+  const [L] = pieces(M.r); const leftHuman = originOf(L)==="human";
+  M.cur.wtp_human = leftHuman ? v0 : v1; M.cur.wtp_ai = leftHuman ? v1 : v0;
+  M.p.rounds.push(M.cur); M.r++;
+  if(M.r<3) return showRound();
+  $("budget-pill").hidden = true;
+  if(M.p.condition==="unlabelled"){ M.g=0; showGuess(); } else { buildMainSurvey(); mShow("m-survey",9); }
+};
+function showGuess(){
+  const r=M.g; $("guess-eyebrow").textContent = `Artwork pair ${r+1} of 3, as you saw it before`;
+  $("guess-list").innerHTML = pieces(r).map(id=>cardHTML(id,false)).join("");
+  document.querySelectorAll("input[name=g-pick]").forEach(i=>i.checked=false); scale($("g-conf"),"g-c",5,["Not at all","","","","Very"]); $("guess-err").hidden=true;
+  mShow("m-guess",7+Math.min(r,1));
+}
+$("m-b-guess").onclick = () => {
+  const pick=document.querySelector("input[name=g-pick]:checked")?.value, conf=document.querySelector("input[name=g-c]:checked")?.value;
+  if(!pick||!conf){ $("guess-err").hidden=false; return; }
+  const [L,R]=pieces(M.g), chosen = pick==="left"?L:R;
+  M.p.rounds[M.g].guess_correct = originOf(chosen)==="human" ? 1 : 0; M.p.rounds[M.g].guess_confidence = Number(conf);
+  M.g++; if(M.g<3) return showGuess(); buildMainSurvey(); mShow("m-survey",9);
+};
+const LIK = ["Strongly disagree","Disagree","Neutral","Agree","Strongly agree"];
+function mainSurveyItems(cond){ return [
+  {id:"s1_trust_label", type:"likert", text:"I would trust a label that states whether an artwork is AI-generated or human-made."},
+  {id:"s2_pay_more_verified", type:"likert", text:"I would be willing to pay more for an artwork with a credible, verified origin label."},
+  ...(cond==="labelled"?[{id:"s3_labels_accurate", type:"likert", text:"I believed the origin labels shown on this marketplace were accurate."}]:[]),
+  {id:"s4_authorship", type:"single", text:"If two artworks looked equally good, would knowing one was AI-generated change how much you would be willing to pay for it?",
+    opts:[["much_less","Yes, significantly less"],["somewhat_less","Yes, somewhat less"],["no_difference","No difference"],["more","I would pay more for the AI one"]]},
+  {id:"s5_reasons", type:"multi", text:"Which factors influenced your choices in this study? Select all that apply.",
+    opts:[["price","Price"],["looks","Visual appeal"],["origin","Belief about who made it"],["label","The origin label"],["other","Other"]]},
+  {id:"s6_familiarity", type:"single", text:"How familiar are you with AI-generated art?",
+    opts:[["never","Never heard of it"],["heard","Heard of it, not seen examples"],["seen","Heard of it, seen examples"],["used","Used it myself"]]},
+  {id:"s7_buy_freq", type:"single", text:"How often do you buy art or art prints?", opts:[["never","Never"],["lt_yearly","Less than once a year"],["yearly_plus","Once a year or more"]]},
+  {id:"s8_age", type:"single", text:"Your age", opts:[["18-24","18–24"],["25-34","25–34"],["35-44","35–44"],["45+","45 or over"]]},
+  {id:"s8_country", type:"text", text:"Your country of residence"},
+  {id:"s9_purpose", type:"text", text:"In a few words, what do you think this study was about?", optional:true},
+]; }
+function buildSurvey(form, items){
+  form.innerHTML = items.map(q => {
+    let body="";
+    if(q.type==="likert") body = `<div class="scale" style="--n:5">${LIK.map((l,i)=>`<label class="opt"><input type="radio" name="${q.id}" value="${i+1}"><span>${i+1}<br>${l}</span></label>`).join("")}</div>`;
+    else if(q.type==="text") body = `<input type="text" name="${q.id}" id="f-${q.id}" maxlength="300" aria-label="${esc(q.text)}">`;
+    else body = q.opts.map(([v,l])=>`<label class="opt"><input type="${q.type==="multi"?"checkbox":"radio"}" name="${q.id}" value="${v}"> ${l}</label>`).join("");
+    return `<fieldset class="q"><legend>${q.text}${q.optional?' <span class="muted small">(optional)</span>':""}</legend>${body}</fieldset>`;
+  }).join("");
+}
+function readSurvey(form, items){
+  const out={}; let missing=0;
+  for(const q of items){
+    if(q.type==="multi"){ const v=[...form.querySelectorAll(`input[name="${q.id}"]:checked`)].map(i=>i.value); if(!v.length) missing++; out[q.id]=v.join(";"); }
+    else if(q.type==="text"){ const v=(form.querySelector(`input[name="${q.id}"]`).value||"").trim().slice(0,300); if(!v && !q.optional) missing++; out[q.id]=v; }
+    else { const v=form.querySelector(`input[name="${q.id}"]:checked`)?.value; if(!v) missing++; out[q.id]=q.type==="likert"?Number(v):v; }
+  }
+  return {out, missing};
+}
+function buildMainSurvey(){ M.items = mainSurveyItems(M.p.condition); buildSurvey($("m-form"), M.items); $("m-survey-err").hidden=true; }
+$("m-b-survey").onclick = async () => {
+  const {out, missing} = readSurvey($("m-form"), M.items);
+  if(missing){ $("m-survey-err").hidden=false; $("m-survey-err").textContent=`Please answer all questions (${missing} left).`; return; }
+  M.p.survey = out; M.p.finished_at = new Date().toISOString(); M.p.source = "live";
+  const shown = M.order.flatMap(p=>[p+"-h",p+"-a"]);
+  $("debrief-reveal").innerHTML = shown.map(id=>`<div class="card"><img class="art" src="${esc(imgFor(id))}" alt="${esc(NAMES[id].title)}"><div class="meta"><b class="small">${esc(NAMES[id].title)}</b>${originOf(id)==="human"?`<span class="chip human">Human artist</span>`:`<span class="chip ai">Generated with AI</span>`}</div></div>`).join("");
+  mShow("m-done",10); document.querySelectorAll(".contact-line").forEach(el=>el.textContent=CFG.contact);
+  await saveRecord("responses","OMB2", M.p, document.querySelector("#m-done .save-status"));
+};
+
+/* ================= STATISTICS ================= */
+function lgamma(x){ const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,0.1208650973866179e-2,-0.5395239384953e-5];
+  let y=x, tmp=x+5.5; tmp-=(x+0.5)*Math.log(tmp); let ser=1.000000000190015; for(const v of c) ser+=v/++y; return -tmp+Math.log(2.5066282746310005*ser/x); }
+const dbinom=(k,n,p)=>Math.exp(lgamma(n+1)-lgamma(k+1)-lgamma(n-k+1)+k*Math.log(p)+(n-k)*Math.log(1-p));
+function binomTwo(k,n,p=0.5){ if(!n) return NaN; const pk=dbinom(k,n,p); let s=0; for(let i=0;i<=n;i++){ const d=dbinom(i,n,p); if(d<=pk*(1+1e-7)) s+=d; } return Math.min(1,s); }
+function erf(x){ const s=Math.sign(x); x=Math.abs(x); const t=1/(1+0.3275911*x);
+  return s*(1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x)); }
+const pnorm = z => 0.5*(1+erf(z/Math.SQRT2));
+function betacf(a,b,x){ let qab=a+b,qap=a+1,qam=a-1,c=1,d=1-qab*x/qap; if(Math.abs(d)<1e-30)d=1e-30; d=1/d; let h=d;
+  for(let m=1;m<=200;m++){ const m2=2*m; let aa=m*(b-m)*x/((qam+m2)*(a+m2)); d=1+aa*d; if(Math.abs(d)<1e-30)d=1e-30; c=1+aa/c; if(Math.abs(c)<1e-30)c=1e-30; d=1/d; h*=d*c;
+    aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2)); d=1+aa*d; if(Math.abs(d)<1e-30)d=1e-30; c=1+aa/c; if(Math.abs(c)<1e-30)c=1e-30; d=1/d; const del=d*c; h*=del; if(Math.abs(del-1)<3e-12) break; } return h; }
+function ibeta(x,a,b){ if(x<=0) return 0; if(x>=1) return 1; const bt=Math.exp(lgamma(a+b)-lgamma(a)-lgamma(b)+a*Math.log(x)+b*Math.log(1-x));
+  return x<(a+1)/(a+b+2) ? bt*betacf(a,b,x)/a : 1-bt*betacf(b,a,1-x)/b; }
+const tUpper = (t,df) => { const p = 0.5*ibeta(df/(df+t*t), df/2, 0.5); return t>=0 ? p : 1-p; };   // P(T > t)
+const mean = a => a.reduce((s,x)=>s+x,0)/a.length;
+const vari = a => { const m=mean(a); return a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1); };
+function pairedT(x,y){ const d=x.map((v,i)=>v-y[i]), n=d.length; if(n<3) return {t:NaN,p:NaN,df:0}; const t=mean(d)/Math.sqrt(vari(d)/n); return {t,df:n-1,p:tUpper(t,n-1),diff:mean(d)}; }
+function welch(x,y){ if(x.length<2||y.length<2) return {t:NaN,p:NaN}; const v1=vari(x)/x.length, v2=vari(y)/y.length, t=(mean(x)-mean(y))/Math.sqrt(v1+v2);
+  const df=(v1+v2)**2/(v1*v1/(x.length-1)+v2*v2/(y.length-1)); return {t,df,p:tUpper(t,df)}; }
+function twoPropZ(x1,n1,x2,n2){ if(!n1||!n2) return {z:NaN,p:NaN,p1:NaN,p2:NaN}; const p1=x1/n1,p2=x2/n2,pp=(x1+x2)/(n1+n2); const se=Math.sqrt(pp*(1-pp)*(1/n1+1/n2));
+  const z = se>0 ? (p1-p2)/se : 0; return {p1,p2,z,p:1-pnorm(z)}; }     // one-sided: group 1 > group 2
+function wilson(x,n,z=1.96){ if(!n) return [NaN,NaN]; const p=x/n, den=1+z*z/n, cen=(p+z*z/(2*n))/den, h=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/den; return [cen-h,cen+h]; }
+const fp = p => isNaN(p) ? "–" : p<0.001 ? "< 0.001" : p.toFixed(3);
+const pct = x => isNaN(x) ? "–" : (x*100).toFixed(1)+"%";
+const f1 = x => isNaN(x) ? "–" : x.toFixed(2);
+
+/* ================= DATA SHAPING ================= */
+const AUTH = {much_less:2, somewhat_less:1, no_difference:0, more:-1};
+function longRowsMain(recs){ const out=[]; recs.forEach(p=>{ const s=p.survey||{}; const trust=(s.s1_trust_label!=null&&s.s2_pay_more_verified!=null)?(s.s1_trust_label+s.s2_pay_more_verified)/2:"";
+  (p.rounds||[]).forEach(r=>out.push({ participant_id:p.pid, condition:p.condition, round:r.round, pair_id:r.pair_id, human_side:r.human_side, choice:r.choice,
+    wtp_human:r.wtp_human, wtp_ai:r.wtp_ai, guess_correct: p.condition==="unlabelled" ? (r.guess_correct ?? "") : "", comprehension_ok:p.comprehension_ok, seconds_on_page:r.seconds_on_page,
+    guess_confidence: r.guess_confidence ?? "", trust, authorship: AUTH[s.s4_authorship] ?? "", price:p.price, cfg_version:p.cfg_version, source:p.source })); }); return out; }
+const LONG_COLS = ["participant_id","condition","round","pair_id","human_side","choice","wtp_human","wtp_ai","guess_correct","comprehension_ok","seconds_on_page","guess_confidence","trust","authorship","price","cfg_version","source"];
+const SURVEY_COLS = ["participant_id","condition","comp_first","comp_second","comprehension_ok","started_at","finished_at","s1_trust_label","s2_pay_more_verified","s3_labels_accurate","s4_authorship","s5_reasons","s6_familiarity","s7_buy_freq","s8_age","s8_country","s9_purpose","cfg_version","source"];
+const surveyRows = recs => recs.map(p=>({participant_id:p.pid, condition:p.condition, comp_first:p.comp_first, comp_second:p.comp_second??"", comprehension_ok:p.comprehension_ok, started_at:p.started_at, finished_at:p.finished_at, cfg_version:p.cfg_version, source:p.source, ...(p.survey||{})}));
+const csvCell = v => { const s = String(v ?? ""); return /[",\n;]/.test(s) ? `"${s.replace(/"/g,'""')}"` : s; };
+const toCSV = (rows, cols) => [cols.join(","), ...rows.map(r=>cols.map(c=>csvCell(r[c])).join(","))].join("\n");
+async function offerCSV(name, text){
+  if(!downloads){ try{ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([text],{type:"text/csv"})); a.download=name; document.body.append(a); a.click(); a.remove(); return; }catch(e){} }
+  try{ if(downloads){ await downloads.save({filename:name, data:new Blob([text],{type:"text/csv"})}); return; } }catch(e){ if(e?.code && e.code!=="unavailable" && e.code!=="bad_request") return; }
+  const t=$("csv-out"); t.hidden=false; t.value=text; selectTab("t-data"); t.scrollIntoView({block:"center"}); t.select();
+}
+
+/* ================= SIMULATION ================= */
+function normal(R){ let u=0,v=0; while(!u)u=R(); while(!v)v=R(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); }
+const readSim = () => ({ n:+$("sim-n").value, price:+$("sim-price").value, mh:+$("sim-mh").value, ma:+$("sim-ma").value, sdp:+$("sim-sdp").value, sdi:+$("sim-sdi").value, q:+$("sim-q").value, cf:+$("sim-cf").value });
+function simulateMain(o, seed){
+  const R=rng(seed ?? Math.floor(Math.random()*1e9)), out=[], max=300, clip=v=>Math.round(Math.max(0,Math.min(max,v)));
+  ["unlabelled","labelled"].forEach(cond=>{ for(let i=0;i<o.n;i++){
+    const person=normal(R)*o.sdp, order=shuffle(["A","B","C"],R), ok = R()<o.cf ? 0 : 1;
+    const rounds = order.map((pid,r)=>{ const mh = cond==="labelled"?o.mh:(o.mh+o.ma)/2, ma = cond==="labelled"?o.ma:(o.mh+o.ma)/2;
+      const wh=clip(mh+person+normal(R)*o.sdi), wa=clip(ma+person+normal(R)*o.sdi), sh=wh-o.price, sa=wa-o.price;
+      const choice = Math.max(sh,sa)<=0 ? "none" : (sh>=sa?"human":"ai");
+      return {round:r+1, pair_id:pid, human_side:R()<0.5?"left":"right", choice, wtp_human:wh, wtp_ai:wa, seconds_on_page:Math.round(8+R()*50),
+        ...(cond==="unlabelled"?{guess_correct:R()<o.q?1:0, guess_confidence:1+Math.floor(R()*5)}:{})}; });
+    const t1=Math.max(1,Math.min(5,Math.round(3+normal(R)))), t2=Math.max(1,Math.min(5,Math.round(t1+normal(R)*0.7)));
+    out.push({ pid:`sim-${cond[0]}${i+1}`, condition:cond, comp_first:ok, comprehension_ok:ok, rounds, price:o.price, cfg_version:0, source:"simulated",
+      survey:{ s1_trust_label:t1, s2_pay_more_verified:t2, ...(cond==="labelled"?{s3_labels_accurate:Math.max(1,Math.min(5,Math.round(3.6+normal(R))))}:{}),
+        s4_authorship:["much_less","somewhat_less","no_difference","more"][Math.min(3,Math.floor(R()*R()*4))], s5_reasons:"looks;price",
+        s6_familiarity:["never","heard","seen","used"][Math.floor(R()*4)], s7_buy_freq:["never","lt_yearly","yearly_plus"][Math.floor(R()*3)], s8_age:"18-24", s8_country:"France", s9_purpose:"" } });
+  }}); return out;
+}
+/* ================= ANALYSIS ================= */
+function cleanMain(recs){ const kept = recs.filter(p=>p.comprehension_ok===1);
+  const rows = longRowsMain(kept).filter(r=>r.seconds_on_page>=3); return {kept, rows, excludedPeople: recs.length-kept.length}; }
+function analyseMain(recs){
+  const {rows, kept, excludedPeople} = cleanMain(recs);
+  const r1 = rows.filter(r=>r.round===1), lab=r1.filter(r=>r.condition==="labelled"), unl=r1.filter(r=>r.condition==="unlabelled");
+  const byPerson = (cond, f) => { const m={}; rows.filter(r=>r.condition===cond).forEach(r=>{ (m[r.participant_id] ||= []).push(r); }); return Object.values(m).map(rs=>mean(rs.map(f))); };
+  const labP = {}; rows.filter(r=>r.condition==="labelled").forEach(r=>{ (labP[r.participant_id] ||= []).push(r); });
+  const P1 = pairedT(Object.values(labP).map(rs=>mean(rs.map(r=>r.wtp_human))), Object.values(labP).map(rs=>mean(rs.map(r=>r.wtp_ai))));
+  const g = unl.filter(r=>r.guess_correct!==""), kg=g.filter(r=>r.guess_correct===1).length, P2={k:kg,n:g.length,p:binomTwo(kg,g.length)};
+  const H1 = twoPropZ(lab.filter(r=>r.choice!=="none").length, lab.length, unl.filter(r=>r.choice!=="none").length, unl.length);
+  const lb=lab.filter(r=>r.choice!=="none"), ub=unl.filter(r=>r.choice!=="none");
+  const H2 = twoPropZ(lb.filter(r=>r.choice==="human").length, lb.length, ub.filter(r=>r.choice==="human").length, ub.length); H2.x1=lb.filter(r=>r.choice==="human").length; H2.n1=lb.length; H2.x2=ub.filter(r=>r.choice==="human").length; H2.n2=ub.length;
+  const whL=byPerson("labelled",r=>r.wtp_human), whU=byPerson("unlabelled",r=>r.wtp_human), waL=byPerson("labelled",r=>r.wtp_ai), waU=byPerson("unlabelled",r=>r.wtp_ai);
+  const H3 = welch(whL, whU), H3m = welch(waU, waL);
+  return {rows, kept, excludedPeople, r1, lab, unl, P1, P2, H1, H2, H3, H3m, whL, whU, waL, waU};
+}
+function verdict(p, want=true){ if(isNaN(p)) return '<span class="pill na">Not enough data</span>';
+  return p<0.05 ? `<span class="pill ${want?"sig":"na"}">Significant at 5%</span>` : `<span class="pill ns">Not significant</span>`; }
+function renderAnalysis(recs){
+  if(recs.length<6) return `<div class="panel"><p class="muted">Not enough participants yet (${recs.length}). Generate simulated data in “Simulate &amp; power”, or wait for real responses.</p></div>`;
+  const A = analyseMain(recs);
+  $("an-n").textContent = `${A.kept.length} participants analysed (${A.lab.length} labelled, ${A.unl.length} unlabelled in round 1) · ${A.excludedPeople} excluded for failing the comprehension check`;
+  const share = (rs,c) => rs.length ? rs.filter(r=>r.choice===c).length/rs.length : NaN;
+  const groups = [["Labelled",A.lab],["Unlabelled",A.unl]];
+  const stackBars = groups.map(([n,rs])=>[n, share(rs,"human"), share(rs,"ai"), share(rs,"none"), rs.length]);
+  return `
+  <div class="panel stack"><h2>What people did in round 1</h2>
+    <p class="muted small">Share of each group buying the human piece, the AI piece, or neither. Round 1 only, so each person counts once (what the z-tests need).</p>
+    ${stackChart(stackBars)}
+    <div class="tablebox"><table><thead><tr><th>Group</th><th>n</th><th>Bought human</th><th>Bought AI</th><th>Bought neither</th><th>Mean WTP human (all rounds)</th><th>Mean WTP AI (all rounds)</th></tr></thead><tbody>
+      <tr><td>Labelled</td><td>${A.lab.length}</td><td>${pct(share(A.lab,"human"))}</td><td>${pct(share(A.lab,"ai"))}</td><td>${pct(share(A.lab,"none"))}</td><td>${euro(mean(A.whL)||0)}</td><td>${euro(mean(A.waL)||0)}</td></tr>
+      <tr><td>Unlabelled</td><td>${A.unl.length}</td><td>${pct(share(A.unl,"human"))}</td><td>${pct(share(A.unl,"ai"))}</td><td>${pct(share(A.unl,"none"))}</td><td>${euro(mean(A.whU)||0)}</td><td>${euro(mean(A.waU)||0)}</td></tr>
+    </tbody></table></div></div>
+  <div class="grid2">
+  <div class="panel hyp"><div class="head"><h3>P1 · a premium for human work</h3>${verdict(A.P1.p)}</div>
+    <p class="stat">Labelled group, per-person mean WTP: human − AI = ${euro(A.P1.diff||0)} · paired t(${A.P1.df}) = ${f1(A.P1.t)}, one-sided p = ${fp(A.P1.p)}</p>
+    <p class="small">${A.P1.p<0.05?"Once origin is known, people pay more for the human piece. The first precondition holds.":"No clear premium for human work. Without it there is no lemons problem to solve; report this as a finding."}</p></div>
+  <div class="panel hyp"><div class="head"><h3>P2 · buyers can't tell origin apart</h3>${verdict(A.P2.p,false)}</div>
+    <p class="stat">Unlabelled group, round-1 pair: ${A.P2.k}/${A.P2.n} correct = ${pct(A.P2.k/A.P2.n)} · binomial vs 50%, two-sided p = ${fp(A.P2.p)}</p>
+    <p class="small">You want this <b>not</b> significant. ${A.P2.p<0.05&&A.P2.k/A.P2.n>0.5?"People can spot the origin, so the information isn't really hidden. Revisit the pairs.":"Guess accuracy is close to chance, as P2 requires."}</p></div>
+  <div class="panel hyp"><div class="head"><h3>H2 · good art loses share (main test)</h3>${verdict(A.H2.p)}</div>
+    <p class="stat">Chose human among buyers: labelled ${A.H2.x1}/${A.H2.n1} = ${pct(A.H2.p1)} vs unlabelled ${A.H2.x2}/${A.H2.n2} = ${pct(A.H2.p2)} · two-proportion z = ${f1(A.H2.z)}, one-sided p = ${fp(A.H2.p)}</p>
+    <p class="small muted">Significant at 5% (one-sided) when z &gt; 1.645. The unlabelled share should sit near 50%, which is what pooling predicts.</p></div>
+  <div class="panel hyp"><div class="head"><h3>H3 · price paid is lower (main test)</h3>${verdict(A.H3.p)}</div>
+    <p class="stat">WTP for the human piece: labelled ${euro(mean(A.whL)||0)} vs unlabelled ${euro(mean(A.whU)||0)} · Welch t(${f1(A.H3.df)}) = ${f1(A.H3.t)}, one-sided p = ${fp(A.H3.p)}</p>
+    <p class="stat">Mirror, WTP for the AI piece: unlabelled ${euro(mean(A.waU)||0)} vs labelled ${euro(mean(A.waL)||0)} · one-sided p = ${fp(A.H3m.p)}</p>
+    <p class="small muted">Together these show pooling: without labels the human piece is pulled down and the AI piece pulled up. Mann-Whitney check: run the Python script.</p></div>
+  <div class="panel hyp"><div class="head"><h3>H1 · the market shrinks (secondary)</h3>${verdict(A.H1.p)}</div>
+    <p class="stat">Bought anything: labelled ${pct(A.H1.p1)} vs unlabelled ${pct(A.H1.p2)} · z = ${f1(A.H1.z)}, one-sided p = ${fp(A.H1.p)}</p>
+    <p class="small muted">The methodology's simulation shows this test has little power, so it is reported as secondary.</p></div>
+  <div class="panel hyp"><div class="head"><h3>H4 · label effect and trust (exploratory)</h3><span class="pill na">Run in Python</span></div>
+    <p class="small muted">Logistic GEE on all rounds with Labelled × Trust. The CSV includes trust (mean of survey items 1 and 2) and authorship (item 4: 2 = much less … −1 = more) on every row. Add to the script: <span class="stat">smf.gee("chose_human ~ labelled*trust + C(round) + C(pair_id)", "participant_id", buyers, family=sm.families.Binomial())</span></p></div>
+  </div>`;
+}
+function stackChart(groups){
+  const W=640,L=110,R=W-20,H=40+groups.length*48, x=v=>L+(R-L)*v, cols=["var(--human)","var(--ai)","var(--line)"], names=["Human piece","AI piece","Neither"];
+  let s=`<div class="tablebox" style="border:0"><svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px;min-width:420px" role="img" aria-label="Round 1 choices by group">`;
+  names.forEach((n,i)=>{ s+=`<rect x="${L+i*120}" y="4" width="10" height="10" fill="${cols[i]}"/><text x="${L+i*120+15}" y="13" font-size="11">${n}</text>`; });
+  groups.forEach(([n,h,a,no,cnt],i)=>{ const y=26+i*48; let cx=L; s+=`<text x="${L-10}" y="${y+18}" font-size="12" text-anchor="end">${esc(n)} (${cnt})</text>`;
+    [h,a,no].forEach((v,k)=>{ const w=(R-L)*(v||0); s+=`<rect x="${cx}" y="${y}" width="${w}" height="28" fill="${cols[k]}"/>`; if(v>0.08) s+=`<text x="${cx+w/2}" y="${y+18}" font-size="11" text-anchor="middle" style="fill:${k===2?"var(--ink)":"var(--surface)"}">${Math.round(v*100)}%</text>`; cx+=w; }); });
+  return s+`<line x1="${x(0.5)}" x2="${x(0.5)}" y1="22" y2="${H-6}" stroke="var(--ink)" stroke-dasharray="3 3"/></svg></div>`;
+}
+
+/* ================= RESEARCHER CONSOLE ================= */
+let LIVE=[], SIM=[];
+function renderLive(){
+  const n=LIVE.length, lab=LIVE.filter(p=>p.condition==="labelled").length, ok=LIVE.filter(p=>p.comprehension_ok===1).length;
+  $("live-kpis").innerHTML = [["Responses",n],["Labelled / unlabelled",n?`${lab} / ${n-lab}`:"–"],["Passed comprehension",n?`${ok}/${n}`:"–"]]
+    .map(([l,v])=>`<div class="panel kpi"><p class="eyebrow">${l}</p><p class="price">${v}</p></div>`).join("");
+  const cols=["pid","source","cfg_version","condition","comprehension_ok","r1","r2","r3","finished_at"];
+  $("live-table").innerHTML = n ? `<thead><tr>${cols.map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>${LIVE.slice(-25).reverse().map(p=>`<tr>${cols.map(c=>`<td>${esc(c[0]==="r"&&c.length===2?(p.rounds?.[+c[1]-1]?`${p.rounds[+c[1]-1].pair_id}: ${p.rounds[+c[1]-1].choice}`:""):p[c])}</td>`).join("")}</tr>`).join("")}</tbody>`
+    : `<tbody><tr><td class="muted">No main-study responses yet. Each finished participant appears here.</td></tr></tbody>`;
+}
+let subs=false;
+async function connectLive(){
+  await capsReady; if(subs) return; subs=true;
+  if(hasSheet()){ sheetLoad("responses", $("live-status"), v=>{ LIVE=v; renderLive(); if(!$("t-an").hidden) runAnalysis(); }); renderLive(); return; }
+  if(!db){ $("live-status").textContent = "The response store isn't available in this view. Codes and simulated data still work."; renderLive(); return; }
+  const watch = (coll, statusEl, set) => { const timer=setTimeout(()=>statusEl.textContent="Still waiting for the response store. Data may be out of date.",10000);
+    db.collection(coll).onSnapshot(snap=>{ if(!snap.metadata.fromCache) clearTimeout(timer);
+      set(snap.docs.map(d=>d.data()).filter(Boolean).sort((a,b)=>String(a.finished_at).localeCompare(String(b.finished_at))));
+      statusEl.textContent = `${snap.size} response${snap.size===1?"":"s"} in the store · updates live`; },
+      err=>{ clearTimeout(timer); statusEl.textContent="Couldn't read responses ("+err.code+"). Only you and editors can see them."; }); };
+  watch("responses", $("live-status"), v=>{ LIVE=v; renderLive(); if(!$("t-an").hidden) runAnalysis(); });
+}
+const mainExport = () => LIVE.length ? {recs:LIVE, tag:""} : {recs:SIM, tag:"SIMULATED_"};
+$("b-csv-long").onclick = () => { const {recs,tag}=mainExport(); offerCSV(`${tag}main_study_long.csv`, toCSV(longRowsMain(recs), LONG_COLS)); };
+$("b-csv-survey").onclick = () => { const {recs,tag}=mainExport(); offerCSV(`${tag}main_study_survey.csv`, toCSV(surveyRows(recs), SURVEY_COLS)); };
+$("b-import").onclick = async () => {
+  const lines=$("codes-in").value.split(/\s+/).filter(Boolean); let ok=0, bad=0, saved=0;
+  for(const l of lines){ try{ const {kind,rec}=fromCode(l); rec.source="code"; ok++; const list = LIVE;
+      if(!list.some(x=>x.pid===rec.pid)) list.push(rec);
+      if(db){ try{ await db.doc("responses/code-"+String(rec.pid).replace(/[^A-Za-z0-9_-]/g,"")).set(rec); saved++; }catch(e){} }
+    }catch(e){ bad++; } }
+  $("import-msg").textContent = `${ok} added${db?` (${saved} saved to the store)`:" for this visit only"}${bad?`, ${bad} not recognised`:""}.`;
+  renderLive();
+};
+$("b-sim").onclick = () => { SIM = simulateMain(readSim()); $("sim-msg").textContent=`${SIM.length} simulated participants generated.`; $("an-src").value="sim"; selectTab("t-an"); };
+$("b-power").onclick = () => {
+  const o=readSim(), runs=Math.max(100,Math.min(3000,+$("pw-runs").value)), sizes=$("pw-sizes").value.split(/[,\s]+/).map(Number).filter(n=>n>=5&&n<=2000).slice(0,8);
+  $("pw-msg").textContent="Running…";
+  setTimeout(()=>{ const res = sizes.map(n=>{ const h={P1:0,H1:0,H2:0,H3:0,P2:0}; for(let i=0;i<runs;i++){ const A=analyseMain(simulateMain({...o,n},n*100003+i)); for(const k of ["P1","H1","H2","H3"]) if(A[k].p<0.05) h[k]++; if(A.P2.p<0.05) h.P2++; } return [n,h]; });
+    const c = v => `<td class="stat" style="${v>=0.95?"color:var(--ok);font-weight:600":v<0.8?"color:var(--warn)":""}">${v.toFixed(2)}</td>`;
+    $("pw-out").innerHTML = `<div class="tablebox"><table><thead><tr><th>Per group</th><th>Total</th><th>P1</th><th>H1</th><th>H2</th><th>H3</th><th>P2 wrongly significant</th></tr></thead><tbody>${res.map(([n,h])=>`<tr><td>${n}</td><td>${2*n}</td>${c(h.P1/runs)}${c(h.H1/runs)}${c(h.H2/runs)}${c(h.H3/runs)}<td class="stat">${(h.P2/runs).toFixed(2)}</td></tr>`).join("")}</tbody></table></div>
+      <p class="small muted" style="margin-top:8px">Share of ${runs} simulated studies per size where each test is significant at 5%. Green: at least 0.95. Orange: below 0.80. P2 should stay near 0.05.</p>`;
+    $("pw-msg").textContent=""; }, 30);
+};
+function runAnalysis(){ $("an-out").innerHTML = renderAnalysis($("an-src").value==="live"?LIVE:SIM); }
+$("an-src").onchange = runAnalysis;
+function selectTab(id){ document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected", b.dataset.tab===id)); ["t-data","t-an","t-sim","t-set"].forEach(t=>$(t).hidden = t!==id);
+  if(id==="t-an") runAnalysis(); if(id==="t-set") fillCfg(); }
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>selectTab(b.dataset.tab));
+
+/* ---- settings ---- */
+function fillCfg(){
+  $("pool-table").innerHTML = `<thead><tr><th></th><th>Pair</th><th>True origin</th><th>Shown as</th><th>Upload image</th></tr></thead><tbody>${ALL_IDS.map(id=>`<tr><td><img src="${esc(imgFor(id))}" alt="" id="pv-${id}"></td><td>${id}${CFG.images[id]?"":' <span class="small muted">(placeholder)</span>'}</td><td>${originOf(id)==="human"?'<span class="chip human">Human</span>':'<span class="chip ai">AI</span>'}</td><td class="small">${esc(NAMES[id].title)} · ${esc(NAMES[id].seller)}</td><td><input type="file" accept="image/*" data-up="${id}" ${assets?"":"disabled"} aria-label="Upload image for ${id}"></td></tr>`).join("")}</tbody>`;
+  document.querySelectorAll("[data-up]").forEach(inp=>inp.onchange=()=>upload(inp.dataset.up, inp.files[0]));
+  $("cfg-price").value=CFG.price; $("cfg-budget").value=CFG.budget; $("cfg-max").value=CFG.wtpMax; $("cfg-prizeurl").value=CFG.prizeUrl||""; $("cfg-prize").value=CFG.prize; $("cfg-contact").value=CFG.contact;
+  if(!assets) $("pool-msg").textContent="Uploading needs editor access to this page.";
+}
+async function normalize(file){ // centre-crop to 4:3, 1200x900 JPEG, strips metadata so size/format can't reveal origin
+  const bmp = await createImageBitmap(file); const W=1200,H=900, c=document.createElement("canvas"); c.width=W; c.height=H;
+  const s = Math.max(W/bmp.width, H/bmp.height), w=bmp.width*s, h=bmp.height*s;
+  c.getContext("2d").drawImage(bmp,(W-w)/2,(H-h)/2,w,h);
+  const blob = await new Promise(r=>c.toBlob(r,"image/jpeg",0.85));
+  return new File([blob], (file.name||"image").replace(/\.[^.]+$/,"")+".jpg", {type:"image/jpeg"}); }
+async function upload(id, file){ if(!assets||!file) return; $("pool-msg").textContent=`Uploading ${id}…`;
+  try{ const a=await assets.upload(await normalize(file)); await saveCfg({...CFG, version:CFG.version+1, images:{...CFG.images, [id]:a.url}}, $("pool-msg")); }
+  catch(e){ $("pool-msg").textContent=`Upload failed (${e?.code||"error"}).`; } }
+async function saveCfg(next, msgEl){ if(!db){ msgEl.textContent="Settings can't be saved in this view."; return; }
+  try{ await db.doc("config/study").set(next); CFG=mergeCfg(next); msgEl.textContent=`Saved as study version ${CFG.version}.`; if(!$("t-set").hidden) fillCfg(); }
+  catch(e){ msgEl.textContent="Only you and editors can change settings."; } }
+$("b-save-cfg").onclick = () => saveCfg({...CFG, version:CFG.version+1,
+  price:Math.max(1,+$("cfg-price").value||90), budget:Math.max(1,+$("cfg-budget").value||150), wtpMax:Math.max(10,+$("cfg-max").value||300),
+  prizeUrl:/^https:\/\//.test($("cfg-prizeurl").value.trim())?$("cfg-prizeurl").value.trim():"", prize:$("cfg-prize").value.trim()||DEFAULTS.prize, contact:$("cfg-contact").value.trim()||DEFAULTS.contact}, $("cfg-msg"));
+
+/* ================= ROUTING ================= */
+let started = {study:false};
+function route(){
+  const view = location.hash==="#researcher" ? "researcher" : "study";
+  ["study","researcher"].forEach(v=>$(v).hidden = v!==view);
+  $("budget-pill").hidden = true;
+  if(view==="researcher"){ progress(0,0); if(!SIM.length) SIM = simulateMain(readSim(), 2026); connectLive(); renderLive(); selectTab(document.querySelector(".tabs button[aria-selected=true]")?.dataset.tab||"t-data"); }
+  else { if(!started.study){ started.study=true; mStart(); } }
+  scrollTo({top:0});
+}
+addEventListener("hashchange", route);
+route();
+})();
+
+/* standalone: images and prices are set in DEFAULTS above, so the in-page settings tab is hidden */
+document.querySelector('[data-tab="t-set"]').hidden = true;
+</script>
