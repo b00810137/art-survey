@@ -5,8 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ombra · Digital art study</title>
 <meta name="robots" content="noindex">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&family=JetBrains+Mono&display=swap" rel="stylesheet">
 <style>
 /* Layout: marketplace shell (sticky header, centred 1080px column); study screens swap in place; researcher console at #researcher */
 :root{
@@ -148,6 +146,33 @@ svg text{fill:var(--muted);font-family:var(--body)}
 code{font-family:var(--mono);font-size:.85em}
 .rate .art{width:100%;height:auto;max-height:none;aspect-ratio:4/3;object-fit:contain;background:transparent}
 @media (max-width:720px){.rate{gap:14px}.rate .art{width:100%;height:auto}}
+
+/* ---- Restyle 23 Dec: neutral palette (no beige), Times New Roman, square corners ---- */
+:root{
+  --bg:#f3f4f6; --surface:#ffffff; --ink:#1a1c20; --muted:#5c6270; --line:#d9dce2;
+  --accent:#2f3f63; --accent-ink:#ffffff; --accent-soft:#eaedf5;
+  --display:"Times New Roman", Times, Georgia, serif;
+  --body:"Times New Roman", Times, Georgia, serif;
+  --r:2px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121418; --surface:#1b1e24; --ink:#eceef2; --muted:#a3a9b5; --line:#2e323a;
+  --accent:#a9b8e0; --accent-ink:#14182a; --accent-soft:#2a2e3d}}
+body{font-size:17px;line-height:1.6}
+h1,h2,h3{font-weight:700;letter-spacing:0}
+h1{font-size:clamp(1.9rem,4vw,2.5rem)}
+h2{font-size:1.5rem}
+.eyebrow{letter-spacing:.12em;font-size:.78rem}
+.brand{font-size:1.45rem;letter-spacing:.02em}
+.brand i{border-radius:0;background:var(--accent);transform:rotate(45deg);width:12px;height:12px;margin-right:4px}
+.panel,.btn,label.opt,.chip,.pill,.rules,.how,.note,.okbox,.code,input,select,textarea,.search,.budget,.tablebox,.art,.card,.thumbs img,td img,.progress span{border-radius:2px!important}
+.panel{box-shadow:0 1px 2px rgba(20,25,40,.06)}
+.how{background:var(--bg);border:1px solid var(--line)}
+.rules{font-weight:400}
+.btn{font-family:var(--body);font-size:1rem;letter-spacing:.01em}
+.scale label.opt{font-size:.9rem}
+.chip{font-family:var(--body);font-size:.9rem;padding:5px 12px}
+.welcome{font-size:1.1rem}
 </style>
 </head>
 <body>
@@ -167,8 +192,9 @@ code{font-family:var(--mono);font-size:.85em}
 
   <section id="s-consent" class="panel narrow stack">
     <p class="eyebrow">Research study · ESSEC Global BBA</p>
-    <h1>How people value digital art</h1>
-    <p>Thank you for taking part. This is a study on how people value digital art, carried out for an undergraduate dissertation. It takes about 12 minutes.</p>
+    <h1>Welcome</h1>
+    <p class="welcome">Thank you for being here. This short study is about how people value digital art. We are simply interested in your own taste and judgement.</p>
+    <p>It is part of an undergraduate dissertation and takes about 12 minutes.</p>
     <ul class="muted" style="margin:0;padding-left:20px">
       <li>Your answers are anonymous: no names or email addresses are collected.</li>
       <li>No real purchase takes place and there are no right or wrong answers.</li>
@@ -510,7 +536,7 @@ function debrief(){
     (CFG.prizeUrl ? `<div class="row"><a class="btn" href="${esc(CFG.prizeUrl)}" target="_blank" rel="noopener">Enter the prize draw</a></div>`
       : `<p style="font-weight:400">To enter, reply to the message that invited you with the words “prize draw”.</p>`) + `</div>`;
   $("reveal").innerHTML = IMAGES.slice().sort((a,b)=>S.order2.indexOf(a.id)-S.order2.indexOf(b.id)).map(x=>
-    `<figure style="margin:0" class="stack" ><img class="art" src="${x.src}" alt="" loading="lazy" style="border-radius:8px">
+    `<figure style="margin:0" class="stack" ><img class="art" src="${x.src}" alt="" loading="lazy" >
       <figcaption class="small"><span class="chip ${x.origin==="human"?"human":"ai"}">${x.origin==="human"?"Human-made":"AI-generated"}</span>
       <span class="muted"> You saw: ${LABEL_TEXT[S.labels[x.id]]}</span></figcaption></figure>`).join("");
 }
