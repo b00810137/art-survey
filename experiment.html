@@ -173,6 +173,11 @@ h2{font-size:1.5rem}
 .scale label.opt{font-size:.9rem}
 .chip{font-family:var(--body);font-size:.9rem;padding:5px 12px}
 .welcome{font-size:1.1rem}
+.stop-btn{padding:6px 12px;font-size:.9rem;white-space:nowrap}
+main a{color:var(--accent)}
+label.opt.pns{margin-top:6px;color:var(--muted)}
+.pcode{font-family:var(--mono);font-size:1.3rem;font-weight:700;letter-spacing:.08em}
+@media (max-width:480px){#step-pill{display:none!important}}
 </style>
 </head>
 <body>
@@ -182,6 +187,7 @@ h2{font-size:1.5rem}
   <div class="spacer"></div>
   <div class="search" aria-hidden="true">Search digital artworks</div>
   <div class="budget" id="step-pill" hidden></div>
+  <button class="btn plain stop-btn" id="b-stop" type="button" hidden>Stop the study</button>
 </div></header>
 
 <main class="wrap">
@@ -193,19 +199,21 @@ h2{font-size:1.5rem}
   <section id="s-consent" class="panel narrow stack">
     <p class="eyebrow">Research study · ESSEC Global BBA</p>
     <h1>Welcome</h1>
-    <p class="welcome">Thank you for being here. This short study is about how people value digital art. We are simply interested in your own taste and judgement.</p>
-    <p>It is part of an undergraduate dissertation and takes about 12 minutes.</p>
-    <ul class="muted" style="margin:0;padding-left:20px">
-      <li>Your answers are anonymous: no names or email addresses are collected.</li>
-      <li>No real purchase takes place and there are no right or wrong answers.</li>
-      <li>You are free to stop at any time by closing this page. Nothing is saved until the end.</li>
-      <li>Answers are used only for this dissertation and deleted after it is assessed.</li>
-      <li class="prize-line"></li>
-    </ul>
+    <p class="welcome">Thank you for being here. We are interested in your own taste and judgement, and in how information about an artwork affects how you value it.</p>
+    <div class="how stack" style="gap:10px;padding:16px">
+      <p><b>Study title:</b> How people value digital art</p>
+      <p><b>Student researcher:</b> Sveva Munari, ESSEC Global BBA, supervised by Olivier Fourcadet. Contact: <a href="mailto:sveva.munari@essec.edu">sveva.munari@essec.edu</a></p>
+      <p><b>Purpose of the study:</b> You are invited to take part in a research study about digital art. The purpose of this study is to understand how people decide what a digital artwork is worth to them, and how information about an artwork affects that.</p>
+      <p><b>What participation involves:</b> You will take part in an online activity that lasts about 12 minutes. You will grade 20 digital artworks by how much you like them, then say the most you would pay for each one, and finally answer a few short questions about yourself and the study. No real purchase takes place and there are no right or wrong answers. Some details about the artworks are held back during the study and explained at the end, or as soon as you stop.</p>
+      <p><b>Your data:</b> Your answers are recorded for research purposes: your grades, prices, survey answers (including your age group and country) and the time you took on each screen. We do not ask for your name or email, and nothing that identifies you will appear in the dissertation. Answers are stored securely in a private Google Sheet, seen only by the researcher and supervisor, used only for this dissertation, and deleted once it has been assessed. At the end you will receive a personal code: if you later want your answers deleted, email the researcher with that code. For data protection questions, you can also contact ESSEC at <a href="mailto:dpd@essec.edu">dpd@essec.edu</a>.</p>
+      <p><b>Your participation is entirely voluntary.</b> You may refuse to answer any question (“Prefer not to say”) and may stop at any time, using “Stop the study” at the top of the page or by closing it. If you stop before the end, nothing is saved.</p>
+      <p class="prize-line"></p>
+    </div>
+    <p><b>Consent.</b> By ticking the boxes below, you confirm that you have read and understood this information.</p>
     <fieldset>
       <label class="opt"><input type="checkbox" class="c-box"> I am 18 years old or over.</label>
       <label class="opt"><input type="checkbox" class="c-box"> I understand English well enough to read the instructions.</label>
-      <label class="opt"><input type="checkbox" class="c-box"> I agree to take part in this study.</label>
+      <label class="opt"><input type="checkbox" class="c-box"> I have read the information above and I agree to take part in this study.</label>
     </fieldset>
     <div class="row"><button class="btn" id="b-consent" type="button" disabled>Continue</button></div>
   </section>
@@ -278,16 +286,24 @@ h2{font-size:1.5rem}
   <section id="s-survey" class="panel narrow stack" hidden>
     <p class="eyebrow">Last step</p>
     <h2>A few questions</h2>
-    <p class="muted small">All questions need an answer except the last one.</p>
+    <p class="muted small">Please answer each question, or choose “Prefer not to say”. The last question is optional.</p>
     <div id="sv"></div>
     <p class="err" id="sv-err" hidden>Please answer every question marked above before finishing.</p>
     <div class="row"><button class="btn" id="b-survey" type="button">Finish and see who made each artwork</button></div>
   </section>
 
+  <section id="s-stopask" class="panel narrow stack" hidden>
+    <p class="eyebrow">Stop the study</p>
+    <h2>Do you want to stop here?</h2>
+    <p>If you stop now, none of your answers will be saved, and you will see an explanation of the study. You will not be able to come back and continue.</p>
+    <div class="row"><button class="btn" id="b-stop-yes" type="button">Stop and read about the study</button><button class="btn plain" id="b-stop-no" type="button">Go back to the study</button></div>
+  </section>
+
   <section id="s-debrief" class="panel stack" hidden>
-    <p class="eyebrow">Thank you</p>
-    <h1>Thank you for taking part</h1>
+    <p class="eyebrow" id="d-eyebrow">Thank you</p>
+    <h1 id="d-title">Thank you for taking part</h1>
     <div id="save-box"></div>
+    <div id="code-box"></div>
     <div id="prize-box"></div>
     <h2>What this study was about</h2>
     <p>This study tests whether buyers value digital art less when they cannot verify whether it was made by a person or by AI. Economists call this a “market for lemons”: when buyers cannot check quality, they lower what they are willing to pay for everything. In Part 1 you graded each artwork without knowing its origin, so we can compare prices for artworks you liked equally. In Part 2, origin labels were assigned at random for each participant: some artworks showed their true origin and others did not. This is why some origins were withheld. Every label you saw was accurate.</p>
@@ -334,7 +350,7 @@ const CFG = {
   phase: "pilot",    // saved with every answer so pilot data can be kept apart. Change to "main" for the main launch.
   prize: "At the end you can enter a prize draw: one in every 50 participants receives an art print, and one overall winner receives a custom artwork.",
   prizeUrl: "",   // paste the link to your separate prize-draw form here (Google Form). Leave "" until you have it.
-  contact: "Questions about this study? Reply to the message that invited you.",
+  contact: "Questions about this study, or want your answers deleted? Email sveva.munari@essec.edu with your personal code.",
   wtpMax: 500, wtpStep: 5,
   minSecGrade: 1.5, minSecPrice: 2
 };
@@ -388,7 +404,7 @@ function load(){ try{ const s=JSON.parse(sessionStorage.getItem(KEY)||"null"); i
 /* ---------- consent & intro ---------- */
 const boxes = [...document.querySelectorAll(".c-box")];
 boxes.forEach(b=>b.addEventListener("change",()=>{ $("b-consent").disabled = !boxes.every(x=>x.checked); }));
-$("b-consent").onclick = () => { S.step="intro"; persist(); go(); };
+$("b-consent").onclick = () => { S.consent_at=new Date().toISOString(); S.step="intro"; persist(); go(); };
 $("b-intro").onclick = () => { S.step="grade"; persist(); go(); };
 $("b-mid").onclick = () => { S.step="price"; persist(); go(); };
 
@@ -450,7 +466,7 @@ const AGREE = ["Strongly disagree","Disagree","Neither agree nor disagree","Agre
 const SURVEY = [
   {id:"s1_trust_label", type:"likert", text:"I would trust a label that states whether an artwork is AI-generated or human-made."},
   {id:"s2_pay_more_verified", type:"likert", text:"I would be willing to pay more for an artwork with a credible, verified origin label."},
-  {id:"attention", type:"likert", text:"To show you are reading carefully, please select “Disagree” for this statement."},
+  {id:"attention", type:"likert", noPns:true, text:"To show you are reading carefully, please select “Disagree” for this statement."},
   {id:"s3_labels_accurate", type:"likert", text:"I believed the origin labels shown on this marketplace were accurate."},
   {id:"s4_authorship", type:"radio", text:"If two artworks looked equally good, would knowing one was AI-generated change how much you would be willing to pay for it?",
     opts:["Yes, significantly less","Yes, somewhat less","No difference","I would pay more for the AI one"]},
@@ -463,22 +479,33 @@ const SURVEY = [
   {id:"s8_country", type:"text", text:"Country of residence"},
   {id:"s9_purpose", type:"text", optional:true, text:"In a few words, what do you think this study was about? (optional)"}
 ];
+const PNS = "Prefer not to say";
 $("sv").innerHTML = SURVEY.map(q=>{
   let inner="";
+  const pns = (q.noPns || q.optional) ? "" : `<label class="opt pns"><input type="${q.type==="check"||q.type==="text"?"checkbox":"radio"}" name="${q.id}${q.type==="text"?"_pns":""}" value="${PNS}" data-pns="1"><span>${PNS}</span></label>`;
   if(q.type==="likert") inner = `<div class="scale" style="--n:5">${AGREE.map((l,i)=>`<label class="opt"><input type="radio" name="${q.id}" value="${i+1}"><span>${i+1}<br>${l}</span></label>`).join("")}</div>`;
   else if(q.type==="radio") inner = q.opts.map(o=>`<label class="opt"><input type="radio" name="${q.id}" value="${esc(o)}"><span>${esc(o)}</span></label>`).join("");
   else if(q.type==="check") inner = q.opts.map(o=>`<label class="opt"><input type="checkbox" name="${q.id}" value="${esc(o)}"><span>${esc(o)}</span></label>`).join("");
   else inner = `<input type="text" name="${q.id}" maxlength="${q.id==="s9_purpose"?400:60}" aria-label="${esc(q.text)}">`;
-  return `<fieldset class="q" data-q="${q.id}"><legend>${esc(q.text)}</legend>${inner}<p class="err" hidden>Please answer this question.</p></fieldset>`;
+  return `<fieldset class="q" data-q="${q.id}"><legend>${esc(q.text)}</legend>${inner}${pns}<p class="err" hidden>Please answer this question.</p></fieldset>`;
 }).join("");
+// "Prefer not to say" is exclusive: it clears other ticks (and the country box), and any other answer clears it.
+document.querySelectorAll("#sv fieldset").forEach(fs=>fs.addEventListener("change", e=>{
+  const t=e.target, p=fs.querySelector("[data-pns]"); if(!p || !t.checked && t.type!=="text") return;
+  if(t===p){ fs.querySelectorAll("input[type=checkbox]:not([data-pns])").forEach(x=>x.checked=false); const tx=fs.querySelector("input[type=text]"); if(tx){ tx.value=""; } }
+  else if(t.type==="checkbox" || (t.type==="text" && t.value.trim())) p.checked=false;
+}));
+document.querySelectorAll("#sv input[type=text]").forEach(tx=>tx.addEventListener("input",()=>{ const p=tx.closest("fieldset").querySelector("[data-pns]"); if(p && tx.value.trim()) p.checked=false; }));
 function readSurvey(){
   const out={}; let ok=true;
   for(const q of SURVEY){
     const fs=document.querySelector(`[data-q="${q.id}"]`); let v;
-    if(q.type==="likert"){ const r=fs.querySelector("input:checked"); v=r?Number(r.value):null; }
+    const pnsBox=fs.querySelector("[data-pns]");
+    if(pnsBox && pnsBox.checked) v=PNS;
+    else if(q.type==="likert"){ const r=fs.querySelector("input:checked"); v=r?Number(r.value):null; }
     else if(q.type==="radio"){ const r=fs.querySelector("input:checked"); v=r?r.value:null; }
-    else if(q.type==="check"){ v=[...fs.querySelectorAll("input:checked")].map(x=>x.value); if(!v.length) v=null; else v=v.join("; "); }
-    else { v=fs.querySelector("input").value.trim()||null; }
+    else if(q.type==="check"){ v=[...fs.querySelectorAll("input:checked:not([data-pns])")].map(x=>x.value); if(!v.length) v=null; else v=v.join("; "); }
+    else { v=fs.querySelector("input[type=text]").value.trim()||null; }
     const missing = v==null && !q.optional; fs.querySelector(".err").hidden=!missing; if(missing) ok=false;
     out[q.id]=v ?? "";
   }
@@ -497,6 +524,7 @@ function buildRecord(){
   return {
     pid: S.pid, condition: "grade_then_price", version: VERSION, phase: CFG.phase, source: FAST ? "test" : "live",
     started_at: S.started_at, finished_at: S.finished_at,
+    consent_given: S.consent_at ? 1 : 0, consent_at: S.consent_at || "",
     attention_ok: S.survey.attention===2 ? 1 : 0,
     seconds_phase1_total: sum(S.sec1), seconds_phase2_total: sum(S.sec2),
     survey: S.survey,
@@ -535,14 +563,32 @@ function debrief(){
     </ul>` +
     (CFG.prizeUrl ? `<div class="row"><a class="btn" href="${esc(CFG.prizeUrl)}" target="_blank" rel="noopener">Enter the prize draw</a></div>`
       : `<p style="font-weight:400">To enter, reply to the message that invited you with the words “prize draw”.</p>`) + `</div>`;
-  $("reveal").innerHTML = IMAGES.slice().sort((a,b)=>S.order2.indexOf(a.id)-S.order2.indexOf(b.id)).map(x=>
-    `<figure style="margin:0" class="stack" ><img class="art" src="${x.src}" alt="" loading="lazy" >
-      <figcaption class="small"><span class="chip ${x.origin==="human"?"human":"ai"}">${x.origin==="human"?"Human-made":"AI-generated"}</span>
-      <span class="muted"> You saw: ${LABEL_TEXT[S.labels[x.id]]}</span></figcaption></figure>`).join("");
+  $("code-box").innerHTML = `<div class="rules"><p>Your personal code: <span class="pcode">${esc(S.pid)}</span></p>
+    <p style="font-weight:400">Please keep this code (for example, take a screenshot). If you later want your answers deleted, email <a href="mailto:sveva.munari@essec.edu">sveva.munari@essec.edu</a> with this code. Without it, your anonymous answers cannot be identified.</p></div>`;
+  $("reveal").innerHTML = revealHTML(true);
 }
 
 /* ---------- router ---------- */
+const STOPPABLE = ["intro","grade","mid","price","survey"];
+$("b-stop").onclick = () => { clearInterval(gTimer); clearInterval(pTimer); S.prevStep=S.step; S.step="stopask"; persist(); go(); };
+$("b-stop-no").onclick = () => { S.step=S.prevStep||"intro"; persist(); go(); };
+$("b-stop-yes").onclick = () => { S.step="stopped"; persist(); go(); };
+function revealHTML(showSeen){
+  return IMAGES.slice().sort((a,b)=>S.order2.indexOf(a.id)-S.order2.indexOf(b.id)).map(x=>
+    `<figure style="margin:0" class="stack" ><img class="art" src="${x.src}" alt="" loading="lazy" >
+      <figcaption class="small"><span class="chip ${x.origin==="human"?"human":"ai"}">${x.origin==="human"?"Human-made":"AI-generated"}</span>
+      ${showSeen?`<span class="muted"> You saw: ${LABEL_TEXT[S.labels[x.id]]}</span>`:""}</figcaption></figure>`).join("");
+}
+function stoppedPage(){
+  pill(""); progress(-1,0);
+  $("d-eyebrow").textContent="Study stopped"; $("d-title").textContent="Thank you for your time";
+  $("save-box").innerHTML=`<p class="okbox">You have stopped the study. None of your answers have been saved.</p>`;
+  $("code-box").innerHTML=""; $("prize-box").hidden=true;
+  $("reveal").innerHTML = revealHTML(false);
+}
 function go(){
+  $("b-stop").hidden = !STOPPABLE.includes(S.step);
+  if(S.step==="stopped"){ show("s-debrief"); stoppedPage(); return; }
   show("s-"+S.step);
   if(S.step==="grade") showGrade();
   else if(S.step==="price") showPrice();
@@ -579,7 +625,7 @@ function csv(rows, cols){
 }
 function download(name, text){ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([text],{type:"text/csv"})); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); }
 $("r-long").onclick = () => download("long.csv", csv(longRows(used()), LONG_COLS));
-const SURVEY_COLS = ["participant_id","source","phase","started_at","finished_at","attention_ok","seconds_phase1_total","seconds_phase2_total", ...SURVEY.map(q=>q.id)];
+const SURVEY_COLS = ["participant_id","source","phase","consent_given","consent_at","started_at","finished_at","attention_ok","seconds_phase1_total","seconds_phase2_total", ...SURVEY.map(q=>q.id)];
 $("r-survey").onclick = () => download("survey.csv", csv(used().map(r=>({participant_id:r.pid, ...r, ...r.survey})), SURVEY_COLS));
 
 function render(){
