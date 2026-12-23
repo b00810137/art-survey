@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ombra · Digital art study</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>
+/* Layout: marketplace shell (sticky header, centred 1080px column); study screens swap in place; researcher console at #researcher */
+:root{
+  --bg:#f3f4f6; --surface:#ffffff; --ink:#16181d; --muted:#5d6370; --line:#dcdfe5;
+  --accent:#2b3fd1; --accent-ink:#ffffff; --accent-soft:#e7eafc;
+  --human:#0f7a55; --human-soft:#dff3ea; --ai:#8a4b0f; --ai-soft:#f8ebdc;
+  --warn:#9a3412; --warn-soft:#fdecdf; --ok:#166534; --ok-soft:#e1f4e6;
+  --display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body:"Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#111318; --surface:#1a1d24; --ink:#eceef3; --muted:#a2a8b6; --line:#2d313b;
+  --accent:#8c9bff; --accent-ink:#0d1030; --accent-soft:#232a52;
+  --human:#5fd3a5; --human-soft:#14352a; --ai:#f0b277; --ai-soft:#3a2816;
+  --warn:#fdba8c; --warn-soft:#3b2115; --ok:#86efac; --ok-soft:#15301e; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111318; --surface:#1a1d24; --ink:#eceef3; --muted:#a2a8b6; --line:#2d313b;
+  --accent:#8c9bff; --accent-ink:#0d1030; --accent-soft:#232a52;
+  --human:#5fd3a5; --human-soft:#14352a; --ai:#f0b277; --ai-soft:#3a2816;
+  --warn:#fdba8c; --warn-soft:#3b2115; --ok:#86efac; --ok-soft:#15301e; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.15;margin:0}
+h1{font-size:clamp(1.6rem,3.6vw,2.2rem);font-weight:700}
+h2{font-size:1.35rem;font-weight:700}
+h3{font-size:1.05rem;font-weight:600}
+p{margin:0}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:24px;padding-block:12px}
+.brand{font-family:var(--display);font-weight:700;font-size:1.3rem;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+.brand i{width:18px;height:18px;border-radius:50%;background:conic-gradient(from 200deg,var(--accent),var(--ink) 55%,var(--accent));display:inline-block}
+nav.fake{display:flex;gap:18px;color:var(--muted);font-size:.9rem}
+.spacer{flex:1}
+.search{border:1px solid var(--line);border-radius:999px;padding:6px 14px;color:var(--muted);font-size:.85rem;min-width:0}
+.budget{font-weight:600;font-size:.85rem;padding:6px 12px;border-radius:999px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+@media (max-width:720px){nav.fake,.search{display:none}}
+main{padding-block:28px 64px}
+.stack{display:flex;flex-direction:column;gap:16px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:24px}
+@media (max-width:480px){.panel{padding:18px}}
+.narrow{max-width:680px;margin:0 auto;width:100%}
+.eyebrow{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.muted{color:var(--muted)}
+.small{font-size:.85rem}
+.btn{appearance:none;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);font:600 .95rem var(--body);padding:11px 20px;border-radius:8px;cursor:pointer}
+.btn:hover{filter:brightness(1.07)}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn.plain{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,label.opt:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.rules{border-left:4px solid var(--accent);background:var(--accent-soft);padding:14px 16px;border-radius:0 8px 8px 0;font-weight:500;display:flex;flex-direction:column;gap:8px}
+.progress{display:flex;gap:4px;margin-bottom:18px}
+.progress span{flex:1;height:4px;border-radius:4px;background:var(--line)}
+.progress span.on{background:var(--accent)}
+/* listing */
+.listing{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+@media (max-width:640px){.listing{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column}
+.card.sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.art{aspect-ratio:4/3;width:100%;max-width:100%;background:var(--line);display:block;object-fit:cover}
+.card .meta{padding:16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.card .line{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.price{font-family:var(--display);font-size:1.45rem;font-weight:700;font-variant-numeric:tabular-nums}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;font-weight:600;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.chip.human{background:var(--human-soft);color:var(--human);border-color:transparent}
+.chip.ai{background:var(--ai-soft);color:var(--ai);border-color:transparent}
+.chip svg{width:13px;height:13px}
+.spec{font-size:.82rem;color:var(--muted)}
+.buybar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.buybar .btn{flex:1 1 180px}
+/* forms */
+fieldset{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;min-width:0}
+legend{font-weight:600;margin-bottom:6px;padding:0}
+.q{padding-block:18px;border-top:1px solid var(--line)}
+.q:first-child{border-top:0}
+label.opt{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+label.opt:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+label.opt input{margin-top:3px}
+.scale{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:6px}
+.scale label.opt{flex-direction:column;align-items:center;text-align:center;font-size:.76rem;gap:4px;padding:8px 2px}
+.scale label.opt input{margin:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+input[type=text],input[type=number],select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%;min-width:0}
+textarea{font-family:var(--mono);font-size:.8rem}
+/* WTP slider that starts empty */
+.wtp{display:flex;flex-direction:column;gap:6px}
+.wtp .val{font-family:var(--display);font-weight:700;font-size:1.2rem;font-variant-numeric:tabular-nums}
+.wtp .val.unset{color:var(--muted);font-family:var(--body);font-weight:500;font-size:.9rem}
+.wtp input[type=range]{width:100%;accent-color:var(--accent)}
+.wtp input.unset::-webkit-slider-thumb{opacity:0}
+.wtp input.unset::-moz-range-thumb{opacity:0}
+.wtp .ends{display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted)}
+.err{color:var(--warn);font-size:.88rem}
+.note{background:var(--warn-soft);color:var(--warn);padding:10px 14px;border-radius:8px;font-size:.88rem}
+.okbox{background:var(--ok-soft);color:var(--ok);padding:10px 14px;border-radius:8px;font-size:.88rem}
+.code{font-family:var(--mono);font-size:.75rem;word-break:break-all;background:var(--bg);border:1px dashed var(--line);border-radius:8px;padding:12px;max-height:160px;overflow:auto}
+.rate{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:24px;align-items:start}
+@media (max-width:720px){.rate{grid-template-columns:minmax(0,1fr)}}
+.rate .art{border-radius:var(--r);max-height:72vh;width:auto;margin:0 auto}
+.wtpgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:16px}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:12px}
+footer{padding-block:24px;color:var(--muted);font-size:.8rem;border-top:1px solid var(--line)}
+footer a{color:var(--muted)}
+/* researcher */
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:20px;overflow-x:auto}
+.tabs button{appearance:none;background:none;border:0;border-bottom:2px solid transparent;padding:10px 14px;font:600 .9rem var(--body);color:var(--muted);cursor:pointer;white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--accent)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px}
+.field{display:flex;flex-direction:column;gap:4px;font-size:.85rem;min-width:0}
+.field span{color:var(--muted)}
+.tablebox{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;font-size:.8rem;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{background:var(--bg);font-weight:600}
+td img{width:40px;height:50px;object-fit:cover;border-radius:4px;display:block}
+.stat{font-family:var(--mono);font-size:.82rem}
+.hyp{display:flex;flex-direction:column;gap:10px}
+.hyp .head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.pill{font-size:.75rem;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.pill.sig{background:var(--ok-soft);color:var(--ok)}
+.pill.ns{background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+.pill.na{background:var(--warn-soft);color:var(--warn)}
+.kpi{padding:14px}
+svg text{fill:var(--muted);font-family:var(--body)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.how{margin:0;padding:14px 16px 14px 34px;background:var(--line);border-radius:var(--r);display:grid;gap:8px}.how li{padding-left:2px}.how b{font-weight:600}
+
+
+#g-scale{--n:11}
+@media (max-width:480px){#g-scale{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.thumbs .art{max-height:none}
+code{font-family:var(--mono);font-size:.85em}
+.rate .art{width:100%;height:auto;max-height:none;aspect-ratio:4/3;object-fit:contain;background:transparent}
+@media (max-width:720px){.rate{gap:14px}.rate .art{width:100%;height:auto}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand"><i aria-hidden="true"></i>Ombra</div>
+  <nav class="fake" aria-hidden="true"><span>Explore</span><span>New drops</span><span>Collections</span><span>Sell</span></nav>
+  <div class="spacer"></div>
+  <div class="search" aria-hidden="true">Search digital artworks</div>
+  <div class="budget" id="step-pill" hidden></div>
+</div></header>
+
+<main class="wrap">
+<div class="progress" id="prog" aria-hidden="true"></div>
+
+<!-- ================= STUDY ================= -->
+<div id="study" hidden>
+
+  <section id="s-consent" class="panel narrow stack">
+    <p class="eyebrow">Research study · ESSEC Global BBA</p>
+    <h1>How people value digital art</h1>
+    <p>Thank you for taking part. This is a study on how people value digital art, carried out for an undergraduate dissertation. It takes about 12 minutes.</p>
+    <ul class="muted" style="margin:0;padding-left:20px">
+      <li>Your answers are anonymous: no names or email addresses are collected.</li>
+      <li>No real purchase takes place and there are no right or wrong answers.</li>
+      <li>You are free to stop at any time by closing this page. Nothing is saved until the end.</li>
+      <li>Answers are used only for this dissertation and deleted after it is assessed.</li>
+      <li class="prize-line"></li>
+    </ul>
+    <fieldset>
+      <label class="opt"><input type="checkbox" class="c-box"> I am 18 years old or over.</label>
+      <label class="opt"><input type="checkbox" class="c-box"> I understand English well enough to read the instructions.</label>
+      <label class="opt"><input type="checkbox" class="c-box"> I agree to take part in this study.</label>
+    </fieldset>
+    <div class="row"><button class="btn" id="b-consent" type="button" disabled>Continue</button></div>
+  </section>
+
+  <section id="s-intro" class="panel narrow stack" hidden>
+    <p class="eyebrow">Before you start</p>
+    <h2>The scenario</h2>
+    <div class="rules"><p>Imagine you are choosing digital artworks to decorate your home. Each artwork is a high-resolution file with a personal licence to print and display it at home. It cannot be resold.</p></div>
+    <h2>About the collection</h2>
+    <div class="rules"><p>This collection contains works by human artists and works generated by artificial intelligence (AI). In the second part of the study, some works will be shown with a verified origin label and the origin of others will not be disclosed. All labels shown are accurate.</p></div>
+    <h3 style="margin:4px 0 0">How it works</h3>
+    <ol class="how">
+      <li><b>Part 1: grade 20 artworks.</b> They appear one at a time. Click a number from <b>0</b> (not at all) to <b>10</b> (very much) to say how much you like each one, then click <b>Next</b>.</li>
+      <li><b>Part 2: price the same 20 artworks.</b> They come back in a new order, now with a label about their origin. Drag the slider (on a phone, touch and slide) to the <b>most you would pay</b> for each one, from €0 to €500. The slider starts empty and must be set before you continue. <b>€0 means “I would not buy this artwork”.</b></li>
+      <li><b>A few short questions</b> about you and the study, then you will see who made each artwork.</li>
+    </ol>
+    <div class="row"><button class="btn" id="b-intro" type="button">Start Part 1</button></div>
+  </section>
+
+  <section id="s-grade" hidden>
+    <div class="rate">
+      <img class="art" id="g-img" alt="Artwork to grade" width="800" height="600">
+      <div class="panel stack">
+        <p class="eyebrow" id="g-count"></p>
+        <h2>How much do you like this artwork?</h2>
+        <p class="muted small">Click a number: 0 = not at all, 10 = very much. Then click Next.</p>
+        <div class="scale" id="g-scale" style="--n:11" role="radiogroup" aria-label="Grade from 0 to 10"></div>
+        <div class="row" style="justify-content:space-between"><span class="small muted">0 not at all</span><span class="small muted">10 very much</span></div>
+        <div class="row"><button class="btn" id="b-grade" type="button" disabled>Next</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="s-mid" class="panel narrow stack" hidden>
+    <p class="eyebrow">Part 1 done</p>
+    <h2>Part 2: what would you pay?</h2>
+    <p>You will now see the same 20 artworks again, in a new order. Each one now has a label:</p>
+    <div class="row">
+      <span class="chip human">Verified: human-made</span>
+      <span class="chip ai">Verified: AI-generated</span>
+      <span class="chip">Origin not disclosed</span>
+    </div>
+    <p class="muted small">All labels shown are accurate. “Origin not disclosed” means the origin of that artwork is not shown to you.</p>
+    <ol class="how">
+      <li>For each artwork, drag the slider to <b>the most you would pay</b> for it for your home, from €0 to €500.</li>
+      <li>The slider starts empty and must be set before you continue.</li>
+      <li><b>€0 means “I would not buy this artwork”.</b> You can also click the “I would not buy this” button.</li>
+    </ol>
+    <div class="row"><button class="btn" id="b-mid" type="button">Start Part 2</button></div>
+  </section>
+
+  <section id="s-price" hidden>
+    <div class="rate">
+      <img class="art" id="p-img" alt="Artwork to price" width="800" height="600">
+      <div class="panel stack">
+        <p class="eyebrow" id="p-count"></p>
+        <div id="p-label"></div>
+        <h2>What is the most you would pay for this artwork for your home?</h2>
+        <div class="wtp">
+          <span class="val unset" id="p-val">Not set yet: drag the slider</span>
+          <input type="range" class="unset" id="p-range" min="0" max="500" step="5" value="250" aria-label="Most you would pay, in euros">
+          <div class="ends"><span>€0 (would not buy)</span><span>€500</span></div>
+        </div>
+        <div class="row"><button class="btn plain" id="b-zero" type="button">I would not buy this (€0)</button></div>
+        <div class="row"><button class="btn" id="b-price" type="button" disabled>Next</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="s-survey" class="panel narrow stack" hidden>
+    <p class="eyebrow">Last step</p>
+    <h2>A few questions</h2>
+    <p class="muted small">All questions need an answer except the last one.</p>
+    <div id="sv"></div>
+    <p class="err" id="sv-err" hidden>Please answer every question marked above before finishing.</p>
+    <div class="row"><button class="btn" id="b-survey" type="button">Finish and see who made each artwork</button></div>
+  </section>
+
+  <section id="s-debrief" class="panel stack" hidden>
+    <p class="eyebrow">Thank you</p>
+    <h1>Thank you for taking part</h1>
+    <div id="save-box"></div>
+    <div id="prize-box"></div>
+    <h2>What this study was about</h2>
+    <p>This study tests whether buyers value digital art less when they cannot verify whether it was made by a person or by AI. Economists call this a “market for lemons”: when buyers cannot check quality, they lower what they are willing to pay for everything. In Part 1 you graded each artwork without knowing its origin, so we can compare prices for artworks you liked equally. In Part 2, origin labels were assigned at random for each participant: some artworks showed their true origin and others did not. This is why some origins were withheld. Every label you saw was accurate.</p>
+    <h2>Who made each artwork</h2>
+    <div class="thumbs" id="reveal"></div>
+    <p class="muted small" style="overflow-wrap:anywhere">Image credits: the human-made works are by George Grie, from Wikimedia Commons, used under public domain or CC BY-SA 3.0/4.0 licences (commons.wikimedia.org/wiki/Category:George_Grie). The AI images were generated for this study.</p>
+    <p class="muted small contact-line"></p>
+  </section>
+</div>
+
+<!-- ================= RESEARCHER CONSOLE ================= -->
+<div id="researcher" hidden>
+  <div class="stack" style="gap:6px;margin-bottom:18px">
+    <p class="eyebrow">Researcher console</p>
+    <h1>Grade-then-price study: responses</h1>
+    <p class="muted">Participants never see this page. Open the study without <code>#researcher</code> to see it as they do. Add <code>?fast</code> to the address to click through without the minimum time per screen (test answers are marked <code>source = test</code>).</p>
+  </div>
+  <div class="panel stack">
+    <div id="r-status"></div>
+    <div class="row">
+      <button class="btn" id="r-long" type="button" disabled>Download long CSV (for the analysis script)</button>
+      <button class="btn ghost" id="r-survey" type="button" disabled>Download survey CSV</button>
+      <button class="btn plain" id="r-sim" type="button">Load 30 simulated participants</button>
+      <label class="small muted"><input type="checkbox" id="r-hidetest" checked> Leave out test answers</label>
+    </div>
+    <details class="small"><summary>Add a response code a participant sent you</summary>
+      <div class="stack" style="margin-top:8px"><textarea id="r-code" rows="3" aria-label="Response code"></textarea>
+      <div class="row"><button class="btn plain" id="r-addcode" type="button">Add to the loaded responses</button><span id="r-codemsg" class="muted"></span></div>
+      <p class="muted">Added codes count in this view and in the downloads. They are not written to the Sheet, so add them again after reloading, or paste the row into the Sheet yourself.</p></div></details>
+    <p class="muted small">The long CSV has one row per participant per artwork, with the columns <code>grade_then_price_analysis.py --data</code> expects. Run: <code>python grade_then_price_analysis.py --data long.csv</code></p>
+  </div>
+  <div id="r-out" class="stack" style="margin-top:16px"></div>
+</div>
+</main>
+
+<footer><div class="wrap">Ombra is a mock marketplace built for an academic study. No real purchases take place.</div></footer>
+
+<script>
+"use strict";
+/* ================= SETTINGS (edit here) ================= */
+const SHEET_URL = "https://script.google.com/macros/s/AKfycbxOBqOlG-rxjWohnCRgGjiXlYr66actQpCw6u0OZYx7zzGre74PV9loHITdUob8_t-4Zg/exec";
+const CFG = {
+  showPrize: false,  // PILOT: prize draw hidden. Change to true for the main launch.
+  phase: "pilot",    // saved with every answer so pilot data can be kept apart. Change to "main" for the main launch.
+  prize: "At the end you can enter a prize draw: one in every 50 participants receives an art print, and one overall winner receives a custom artwork.",
+  prizeUrl: "",   // paste the link to your separate prize-draw form here (Google Form). Leave "" until you have it.
+  contact: "Questions about this study? Reply to the message that invited you.",
+  wtpMax: 500, wtpStep: 5,
+  minSecGrade: 1.5, minSecPrice: 2
+};
+const VERSION = "gtp-1";
+// image_id = neutral file name in img/; origin is never shown to participants until the debrief.
+const IMAGES = [
+  ["fwka27e7","human"],["thuhaksu","human"],["b6mxeecu","human"],["cymkyyns","human"],["qhryukqd","human"],
+  ["puyxv6ep","human"],["sfngj4ss","human"],["9gqmh9cd","human"],["6zjjqnpw","human"],["4rj3jrej","human"],
+  ["r4apgrkf","ai"],["ypuz742d","ai"],["d6cumfuu","ai"],["c287xrv4","ai"],["hhypmc4e","ai"],
+  ["7qxrft76","ai"],["gqmcpw57","ai"],["qyptcdvk","ai"],["7jeg2cqb","ai"],["srfadhs4","ai"]
+].map(([id,origin])=>({id, origin, src:`img/${id}.jpg`}));
+const LABEL_TEXT = {authentic:"Verified: human-made", ai:"Verified: AI-generated", unknown:"Origin not disclosed"};
+const LABEL_CLASS = {authentic:"human", ai:"ai", unknown:""};
+const FAST = /[?&]fast\b/.test(location.search);
+
+/* ================= HELPERS ================= */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const euro = v => "€" + Number(v).toLocaleString("en-IE");
+function shuffle(a, rnd=Math.random){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(rnd()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function randId(){ const c="abcdefghjkmnpqrstuvwxyz23456789"; let s=""; const r=new Uint32Array(10); crypto.getRandomValues(r); for(const x of r) s+=c[x%c.length]; return s; }
+const now = () => performance.now();
+function show(id){ document.querySelectorAll("#study > section").forEach(s=>s.hidden = s.id!==id); window.scrollTo(0,0); }
+function progress(i, n){ $("prog").innerHTML = n ? Array.from({length:n},(_,k)=>`<span class="${k<=i?"on":""}"></span>`).join("") : ""; }
+function pill(t){ const p=$("step-pill"); p.hidden=!t; p.textContent=t||""; }
+document.querySelectorAll(".prize-line").forEach(el=>{ if(CFG.showPrize) el.textContent=CFG.prize; else el.remove(); });
+document.querySelectorAll(".contact-line").forEach(el=>el.textContent=CFG.contact);
+
+/* Per-person assignment: of the 10 human pieces, 5 get "Verified: human-made" and 5 "Origin not disclosed";
+   of the 10 AI pieces, 5 get "Verified: AI-generated" and 5 "Origin not disclosed". Every label is true. */
+function assignLabels(rnd=Math.random){
+  const lab = {};
+  for(const origin of ["human","ai"]){
+    const ids = shuffle(IMAGES.filter(x=>x.origin===origin).map(x=>x.id), rnd);
+    ids.forEach((id,k)=> lab[id] = k<5 ? (origin==="human"?"authentic":"ai") : "unknown");
+  }
+  return lab;
+}
+
+/* ================= STUDY STATE (kept in this tab so a reload doesn't lose answers) ================= */
+const KEY = "ombra_gtp_state";
+let S;
+function newState(){
+  return { pid: randId(), started_at: new Date().toISOString(), step:"consent",
+    labels: assignLabels(), order1: shuffle(IMAGES.map(x=>x.id)), order2: shuffle(IMAGES.map(x=>x.id)),
+    i1:0, i2:0, grade:{}, wtp:{}, sec1:{}, sec2:{}, survey:null, saved:false };
+}
+function persist(){ try{ sessionStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function load(){ try{ const s=JSON.parse(sessionStorage.getItem(KEY)||"null"); if(s && s.pid && s.order1) return s; }catch(e){} return null; }
+
+/* ---------- consent & intro ---------- */
+const boxes = [...document.querySelectorAll(".c-box")];
+boxes.forEach(b=>b.addEventListener("change",()=>{ $("b-consent").disabled = !boxes.every(x=>x.checked); }));
+$("b-consent").onclick = () => { S.step="intro"; persist(); go(); };
+$("b-intro").onclick = () => { S.step="grade"; persist(); go(); };
+$("b-mid").onclick = () => { S.step="price"; persist(); go(); };
+
+/* ---------- Part 1: grading ---------- */
+$("g-scale").innerHTML = Array.from({length:11},(_,i)=>`<label class="opt"><input type="radio" name="g" value="${i}"><span>${i}</span></label>`).join("");
+let tShown=0, gTimer=null, pTimer=null;
+function minWait(sec, btn, ok){ // enable button once an answer exists AND the minimum time has passed
+  const need = FAST ? 0 : sec*1000;
+  return setInterval(()=>{ btn.disabled = !(ok() && now()-tShown >= need); }, 150);
+}
+function showGrade(){
+  const id = S.order1[S.i1], img = $("g-img");
+  img.src = IMAGES.find(x=>x.id===id).src;
+  $("g-count").textContent = `Part 1 · Artwork ${S.i1+1} of 20`;
+  pill(`Part 1 · ${S.i1+1}/20`); progress(S.i1, 20);
+  document.querySelectorAll('#g-scale input').forEach(r=>r.checked=false);
+  $("b-grade").disabled = true; tShown = now();
+  clearInterval(gTimer); gTimer = minWait(CFG.minSecGrade, $("b-grade"), ()=>!!document.querySelector('#g-scale input:checked'));
+}
+$("b-grade").onclick = () => {
+  const r = document.querySelector('#g-scale input:checked'); if(!r) return;
+  const id = S.order1[S.i1];
+  S.grade[id] = Number(r.value); S.sec1[id] = Math.round((now()-tShown)/100)/10;
+  S.i1++; if(S.i1>=20){ clearInterval(gTimer); S.step="mid"; } persist(); go();
+};
+
+/* ---------- Part 2: pricing ---------- */
+const rng = $("p-range");
+rng.max = CFG.wtpMax; rng.step = CFG.wtpStep;
+document.querySelector("#s-price .ends span:last-child").textContent = euro(CFG.wtpMax);
+function setVal(v){
+  rng.value = v; rng.classList.remove("unset"); rng.dataset.set="1";
+  const el=$("p-val"); el.classList.remove("unset");
+  el.textContent = Number(v)===0 ? "€0 · I would not buy this artwork" : euro(v);
+}
+rng.addEventListener("input", ()=>setVal(rng.value));
+rng.addEventListener("pointerdown", ()=>{ if(!rng.dataset.set) setTimeout(()=>setVal(rng.value),0); });
+$("b-zero").onclick = () => setVal(0);
+function showPrice(){
+  const id = S.order2[S.i2], lab = S.labels[id];
+  $("p-img").src = IMAGES.find(x=>x.id===id).src;
+  $("p-count").textContent = `Part 2 · Artwork ${S.i2+1} of 20`;
+  $("p-label").innerHTML = `<span class="chip ${LABEL_CLASS[lab]}">${LABEL_TEXT[lab]}</span>`;
+  pill(`Part 2 · ${S.i2+1}/20`); progress(S.i2, 20);
+  rng.value = CFG.wtpMax/2; rng.classList.add("unset"); delete rng.dataset.set;
+  const el=$("p-val"); el.classList.add("unset"); el.textContent="Not set yet: drag the slider";
+  $("b-price").disabled = true; tShown = now();
+  clearInterval(pTimer); pTimer = minWait(CFG.minSecPrice, $("b-price"), ()=>!!rng.dataset.set);
+}
+$("b-price").onclick = () => {
+  if(!rng.dataset.set) return;
+  const id = S.order2[S.i2];
+  S.wtp[id] = Number(rng.value); S.sec2[id] = Math.round((now()-tShown)/100)/10;
+  S.i2++; if(S.i2>=20){ clearInterval(pTimer); S.step="survey"; } persist(); go();
+};
+
+/* ---------- survey (Appendix 12.1) ---------- */
+const AGREE = ["Strongly disagree","Disagree","Neither agree nor disagree","Agree","Strongly agree"];
+const SURVEY = [
+  {id:"s1_trust_label", type:"likert", text:"I would trust a label that states whether an artwork is AI-generated or human-made."},
+  {id:"s2_pay_more_verified", type:"likert", text:"I would be willing to pay more for an artwork with a credible, verified origin label."},
+  {id:"attention", type:"likert", text:"To show you are reading carefully, please select “Disagree” for this statement."},
+  {id:"s3_labels_accurate", type:"likert", text:"I believed the origin labels shown on this marketplace were accurate."},
+  {id:"s4_authorship", type:"radio", text:"If two artworks looked equally good, would knowing one was AI-generated change how much you would be willing to pay for it?",
+    opts:["Yes, significantly less","Yes, somewhat less","No difference","I would pay more for the AI one"]},
+  {id:"s5_reasons", type:"check", text:"Which factors influenced your choices in this study? Select all that apply.",
+    opts:["Price","Visual appeal","Belief about who made it","The origin label","Other"]},
+  {id:"s6_familiarity", type:"radio", text:"How familiar are you with AI-generated art?",
+    opts:["Never heard of it","Heard of it, not seen examples","Heard of it, seen examples","Used it myself"]},
+  {id:"s7_buy_freq", type:"radio", text:"How often do you buy art or art prints?", opts:["Never","Less than once a year","Once a year or more"]},
+  {id:"s8_age", type:"radio", text:"Your age", opts:["18–24","25–34","35–44","45+"]},
+  {id:"s8_country", type:"text", text:"Country of residence"},
+  {id:"s9_purpose", type:"text", optional:true, text:"In a few words, what do you think this study was about? (optional)"}
+];
+$("sv").innerHTML = SURVEY.map(q=>{
+  let inner="";
+  if(q.type==="likert") inner = `<div class="scale" style="--n:5">${AGREE.map((l,i)=>`<label class="opt"><input type="radio" name="${q.id}" value="${i+1}"><span>${i+1}<br>${l}</span></label>`).join("")}</div>`;
+  else if(q.type==="radio") inner = q.opts.map(o=>`<label class="opt"><input type="radio" name="${q.id}" value="${esc(o)}"><span>${esc(o)}</span></label>`).join("");
+  else if(q.type==="check") inner = q.opts.map(o=>`<label class="opt"><input type="checkbox" name="${q.id}" value="${esc(o)}"><span>${esc(o)}</span></label>`).join("");
+  else inner = `<input type="text" name="${q.id}" maxlength="${q.id==="s9_purpose"?400:60}" aria-label="${esc(q.text)}">`;
+  return `<fieldset class="q" data-q="${q.id}"><legend>${esc(q.text)}</legend>${inner}<p class="err" hidden>Please answer this question.</p></fieldset>`;
+}).join("");
+function readSurvey(){
+  const out={}; let ok=true;
+  for(const q of SURVEY){
+    const fs=document.querySelector(`[data-q="${q.id}"]`); let v;
+    if(q.type==="likert"){ const r=fs.querySelector("input:checked"); v=r?Number(r.value):null; }
+    else if(q.type==="radio"){ const r=fs.querySelector("input:checked"); v=r?r.value:null; }
+    else if(q.type==="check"){ v=[...fs.querySelectorAll("input:checked")].map(x=>x.value); if(!v.length) v=null; else v=v.join("; "); }
+    else { v=fs.querySelector("input").value.trim()||null; }
+    const missing = v==null && !q.optional; fs.querySelector(".err").hidden=!missing; if(missing) ok=false;
+    out[q.id]=v ?? "";
+  }
+  return ok?out:null;
+}
+$("b-survey").onclick = () => {
+  const sv = readSurvey();
+  $("sv-err").hidden = !!sv;
+  if(!sv){ document.querySelector('#sv .err:not([hidden])')?.closest("fieldset").scrollIntoView({behavior:"smooth",block:"center"}); return; }
+  S.survey = sv; S.finished_at = new Date().toISOString(); S.step="debrief"; persist(); go();
+};
+
+/* ---------- record & save ---------- */
+function buildRecord(){
+  const sum = o => Math.round(Object.values(o).reduce((a,b)=>a+b,0));
+  return {
+    pid: S.pid, condition: "grade_then_price", version: VERSION, phase: CFG.phase, source: FAST ? "test" : "live",
+    started_at: S.started_at, finished_at: S.finished_at,
+    attention_ok: S.survey.attention===2 ? 1 : 0,
+    seconds_phase1_total: sum(S.sec1), seconds_phase2_total: sum(S.sec2),
+    survey: S.survey,
+    items: IMAGES.map(x=>({ image_id:x.id, true_origin:x.origin, label:S.labels[x.id], grade:S.grade[x.id], wtp:S.wtp[x.id],
+      order_phase1:S.order1.indexOf(x.id)+1, order_phase2:S.order2.indexOf(x.id)+1, seconds_phase1:S.sec1[x.id], seconds_phase2:S.sec2[x.id] }))
+  };
+}
+async function sendToSheet(kind, rec){
+  await fetch(SHEET_URL, {method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({kind, rec})});
+}
+async function saveRecord(rec, box){
+  box.innerHTML = `<p class="muted">Saving your answers…</p>`;
+  for(let t=0;t<3;t++){
+    try{ await sendToSheet("responses", rec); S.saved=true; persist();
+      box.innerHTML = `<p class="okbox">Your answers have been saved. Thank you!</p>`; return; }
+    catch(e){ await new Promise(r=>setTimeout(r, 1500*(t+1))); }
+  }
+  box.innerHTML = `<p class="err">Your answers couldn't be sent. Please check your internet connection and click Try again.</p>
+    <div class="row"><button class="btn" type="button">Try again</button></div>
+    <details class="small muted"><summary>Still not working?</summary><p>Copy the code below and send it to the researcher. It contains only your anonymous answers.</p><div class="code"></div></details>`;
+  box.querySelector(".code").textContent = btoa(unescape(encodeURIComponent(JSON.stringify(rec))));
+  box.querySelector("button").onclick = () => saveRecord(rec, box);
+}
+function debrief(){
+  pill(""); progress(-1,0);
+  const rec = buildRecord();
+  if(S.saved) $("save-box").innerHTML = `<p class="okbox">Your answers have been saved. Thank you!</p>`;
+  else saveRecord(rec, $("save-box"));
+  $("prize-box").hidden = !CFG.showPrize;
+  $("prize-box").innerHTML = `<div class="rules"><h2>Prize draw: win a custom artwork</h2>
+    <p>As a thank-you, you can enter a free prize draw. One overall winner receives a <b>custom artwork</b> made for them, and one in every 50 participants receives <b>an art print</b>.</p>
+    <ul style="margin:0;padding-left:20px;font-weight:400">
+      <li>Entry is optional and does not affect your answers in any way.</li>
+      <li>Your contact details go into a separate form. They are never linked to your answers, which stay anonymous.</li>
+      <li>Winners are contacted after the study closes, and contact details are deleted after the draw.</li>
+    </ul>` +
+    (CFG.prizeUrl ? `<div class="row"><a class="btn" href="${esc(CFG.prizeUrl)}" target="_blank" rel="noopener">Enter the prize draw</a></div>`
+      : `<p style="font-weight:400">To enter, reply to the message that invited you with the words “prize draw”.</p>`) + `</div>`;
+  $("reveal").innerHTML = IMAGES.slice().sort((a,b)=>S.order2.indexOf(a.id)-S.order2.indexOf(b.id)).map(x=>
+    `<figure style="margin:0" class="stack" ><img class="art" src="${x.src}" alt="" loading="lazy" style="border-radius:8px">
+      <figcaption class="small"><span class="chip ${x.origin==="human"?"human":"ai"}">${x.origin==="human"?"Human-made":"AI-generated"}</span>
+      <span class="muted"> You saw: ${LABEL_TEXT[S.labels[x.id]]}</span></figcaption></figure>`).join("");
+}
+
+/* ---------- router ---------- */
+function go(){
+  show("s-"+S.step);
+  if(S.step==="grade") showGrade();
+  else if(S.step==="price") showPrice();
+  else if(S.step==="debrief") debrief();
+  else { pill(""); progress(-1,0); }
+}
+
+/* ================= RESEARCHER CONSOLE ================= */
+let DATA = [];
+function sheetLoad(statusEl){
+  let key=""; try{ key=localStorage.getItem("study_key_responses")||""; }catch(e){}
+  statusEl.innerHTML = `<span>Responses are in your Google Sheet (tab “main_experiment”). Enter your data key to load them here: </span>
+    <input type="password" class="key-in" style="max-width:220px" aria-label="Data key"> <button class="btn" type="button">Load responses</button> <span class="key-msg"></span>`;
+  const inp=statusEl.querySelector(".key-in"), btn=statusEl.querySelector("button"), msg=statusEl.querySelector(".key-msg"); inp.value=key;
+  const run = async () => { msg.textContent=" Loading…";
+    try{ const r = await fetch(`${SHEET_URL}?kind=responses&key=${encodeURIComponent(inp.value)}`); const d = await r.json();
+      if(!Array.isArray(d)) throw new Error(d && d.error || "unexpected reply");
+      try{ localStorage.setItem("study_key_responses", inp.value); }catch(e){}
+      const mine = d.filter(x=>x && x.condition==="grade_then_price" && Array.isArray(x.items));
+      setData(mine);
+      msg.textContent = ` ${mine.length} response${mine.length===1?"":"s"} in the new design loaded` + (d.length>mine.length?` (${d.length-mine.length} older-design rows ignored).`:".");
+    }catch(e){ msg.textContent = " Couldn't load: " + (e.message||e) + ". Check the key and the web-app URL."; } };
+  btn.onclick = run; if(key) run();
+}
+function used(){ return $("r-hidetest").checked ? DATA.filter(r=>r.source!=="test") : DATA; }
+function setData(d){ DATA=d; $("r-long").disabled=$("r-survey").disabled=!d.length; render(); }
+$("r-hidetest").onchange = render;
+
+const LONG_COLS = ["participant_id","image_id","true_origin","label","grade","wtp","attention_ok","order_phase1","order_phase2","seconds_phase1","seconds_phase2"];
+function longRows(d){ return d.flatMap(r=>r.items.map(it=>({participant_id:r.pid, attention_ok:r.attention_ok, ...it}))); }
+function csv(rows, cols){
+  const q = v => { v = v==null ? "" : String(v); return /[",\n;]/.test(v) ? `"${v.replace(/"/g,'""')}"` : v; };
+  return [cols.join(","), ...rows.map(r=>cols.map(c=>q(r[c])).join(","))].join("\n");
+}
+function download(name, text){ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([text],{type:"text/csv"})); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); }
+$("r-long").onclick = () => download("long.csv", csv(longRows(used()), LONG_COLS));
+const SURVEY_COLS = ["participant_id","source","phase","started_at","finished_at","attention_ok","seconds_phase1_total","seconds_phase2_total", ...SURVEY.map(q=>q.id)];
+$("r-survey").onclick = () => download("survey.csv", csv(used().map(r=>({participant_id:r.pid, ...r, ...r.survey})), SURVEY_COLS));
+
+function render(){
+  const d = used(), out=$("r-out");
+  if(!d.length){ out.innerHTML = `<div class="panel"><p class="muted">No responses to show yet.</p></div>`; return; }
+  const rows = longRows(d), mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:NaN, med=a=>{ a=a.slice().sort((x,y)=>x-y); return a.length?a[Math.floor((a.length-1)/2)]:NaN; };
+  const f1 = v => isNaN(v)?"–":v.toFixed(1);
+  const att = mean(d.map(r=>r.attention_ok));
+  const mins = d.map(r=>(new Date(r.finished_at)-new Date(r.started_at))/60000).filter(x=>x>0);
+  const atMax = mean(rows.map(r=>r.wtp>=CFG.wtpMax?1:0));
+  const zero = mean(rows.map(r=>r.wtp===0?1:0));
+  const gradeSd = (()=>{ const g=rows.map(r=>r.grade), m=mean(g); return Math.sqrt(mean(g.map(x=>(x-m)**2))); })();
+  const check = (name, val, good, target) => `<tr><td>${name}</td><td class="stat">${val}</td><td>${target}</td><td><span class="pill ${good?"sig":"na"}">${good?"OK":"Check"}</span></td></tr>`;
+  const byLab = lab => rows.filter(r=>r.label===lab);
+  const fast1 = d.filter(r=>r.seconds_phase1_total<40).length, fast2 = d.filter(r=>r.seconds_phase2_total<60).length;
+  const gradeDist = Array.from({length:11},(_,g)=>rows.filter(r=>r.grade===g).length);
+  out.innerHTML = `
+  <div class="grid3">
+    <div class="panel kpi"><p class="eyebrow">Participants</p><p class="price">${d.length}</p></div>
+    <div class="panel kpi"><p class="eyebrow">Passed attention check</p><p class="price">${(att*100).toFixed(0)}%</p></div>
+    <div class="panel kpi"><p class="eyebrow">Median minutes</p><p class="price">${f1(med(mins))}</p></div>
+    <div class="panel kpi"><p class="eyebrow">Prices at ${euro(CFG.wtpMax)}</p><p class="price">${(atMax*100).toFixed(1)}%</p></div>
+  </div>
+  <div class="panel stack"><h3>Pilot checks (proposal Section 3.7)</h3><div class="tablebox"><table>
+    <tr><th>Check</th><th>Value</th><th>Target</th><th></th></tr>
+    ${check("Median completion time", f1(med(mins))+" min", med(mins)<15, "under 15 min")}
+    ${check("Attention check pass rate", (att*100).toFixed(0)+"%", att>0.9, "above 90%")}
+    ${check(`Answers at the ${euro(CFG.wtpMax)} maximum`, (atMax*100).toFixed(1)+"%", atMax<=0.05, "5% or less, else raise the maximum")}
+    ${check("Spread of grades (standard deviation)", gradeSd.toFixed(2), gradeSd>=1.5, "grades use the scale (SD about 1.5+)")}
+    ${check("Very fast phases (Part 1 under 40 s or Part 2 under 60 s)", `${fast1} / ${fast2}`, fast1+fast2===0, "none")}
+    <tr><td>Share of €0 answers (would not buy)</td><td class="stat">${(zero*100).toFixed(1)}%</td><td colspan="2" class="muted">for information</td></tr>
+  </table></div>
+  <p class="small muted">Grades given, 0 to 10: <span class="stat">${gradeDist.join(" · ")}</span></p></div>
+  <div class="panel stack"><h3>By label (all answers, before cleaning)</h3><div class="tablebox"><table>
+    <tr><th>Label</th><th>Answers</th><th>Mean grade</th><th>Mean price</th><th>Share €0</th></tr>
+    ${["authentic","ai","unknown"].map(l=>{ const r=byLab(l); return `<tr><td>${LABEL_TEXT[l]}</td><td>${r.length}</td><td class="stat">${f1(mean(r.map(x=>x.grade)))}</td><td class="stat">${euro(Math.round(mean(r.map(x=>x.wtp))||0))}</td><td class="stat">${(mean(r.map(x=>x.wtp===0?1:0))*100).toFixed(0)}%</td></tr>`; }).join("")}
+    ${["human","ai"].map(o=>{ const r=rows.filter(x=>x.label==="unknown"&&x.true_origin===o); return `<tr><td class="muted">Not disclosed, truly ${o==="human"?"human-made":"AI"}</td><td>${r.length}</td><td class="stat">${f1(mean(r.map(x=>x.grade)))}</td><td class="stat">${euro(Math.round(mean(r.map(x=>x.wtp))||0))}</td><td class="stat">${(mean(r.map(x=>x.wtp===0?1:0))*100).toFixed(0)}%</td></tr>`; }).join("")}
+  </table></div><p class="small muted">The formal tests (P1, P2, H1, H2, H3) come from the analysis script run on the long CSV.</p></div>
+  <div class="panel stack"><h3>Per artwork</h3><div class="tablebox"><table>
+    <tr><th></th><th>Image</th><th>True origin</th><th>Mean grade</th><th>Mean price</th></tr>
+    ${IMAGES.map(x=>{ const r=rows.filter(y=>y.image_id===x.id); return `<tr><td><img src="${x.src}" alt=""></td><td class="stat">${x.id}</td><td>${x.origin}</td><td class="stat">${f1(mean(r.map(y=>y.grade)))}</td><td class="stat">${euro(Math.round(mean(r.map(y=>y.wtp))||0))}</td></tr>`; }).join("")}
+  </table></div></div>`;
+}
+
+/* Simulated participants, only for trying the console and the analysis script (marked source = simulated). */
+function simulate(n=30){
+  const sims=[];
+  for(let p=0;p<n;p++){
+    const lab=assignLabels(), o1=shuffle(IMAGES.map(x=>x.id)), o2=shuffle(IMAGES.map(x=>x.id));
+    const like=Math.random()*2-1, premium=20+Math.random()*60;
+    const items=IMAGES.map(x=>{
+      const g=Math.max(0,Math.min(10,Math.round(5+like*1.5+(Math.random()-.5)*6)));
+      let w=12*g + (lab[x.id]==="authentic"?premium:0) + (lab[x.id]==="unknown"?premium*0.3:0) + (Math.random()-.5)*60;
+      w = w<25 && Math.random()<.5 ? 0 : Math.max(0,Math.min(CFG.wtpMax, Math.round(w/5)*5));
+      return {image_id:x.id,true_origin:x.origin,label:lab[x.id],grade:g,wtp:w,order_phase1:o1.indexOf(x.id)+1,order_phase2:o2.indexOf(x.id)+1,
+        seconds_phase1:+(2+Math.random()*6).toFixed(1),seconds_phase2:+(3+Math.random()*9).toFixed(1)};
+    });
+    const t0=Date.now()-3600e3*Math.random()*48;
+    sims.push({pid:"sim"+randId().slice(0,6),condition:"grade_then_price",version:VERSION,source:"simulated",
+      started_at:new Date(t0).toISOString(),finished_at:new Date(t0+(8+Math.random()*7)*60000).toISOString(),
+      attention_ok:Math.random()<.95?1:0,seconds_phase1_total:Math.round(items.reduce((a,b)=>a+b.seconds_phase1,0)),
+      seconds_phase2_total:Math.round(items.reduce((a,b)=>a+b.seconds_phase2,0)),
+      survey:{s1_trust_label:4,s2_pay_more_verified:3,attention:2,s3_labels_accurate:4,s4_authorship:"Yes, somewhat less",s5_reasons:"Visual appeal",s6_familiarity:"Heard of it, seen examples",s7_buy_freq:"Never",s8_age:"18–24",s8_country:"France",s9_purpose:""},items});
+  }
+  return sims;
+}
+$("r-sim").onclick = () => { setData(simulate(30)); $("r-status").insertAdjacentHTML("beforeend",`<p class="note" style="margin-top:8px">Showing simulated participants only, for trying things out. Reload the page to go back to real responses.</p>`); };
+
+$("r-addcode").onclick = () => {
+  try{ const rec=JSON.parse(decodeURIComponent(escape(atob($("r-code").value.trim()))));
+    if(!rec.pid || !Array.isArray(rec.items)) throw 0;
+    if(DATA.some(r=>r.pid===rec.pid)) { $("r-codemsg").textContent=" Already loaded."; return; }
+    setData(DATA.concat([rec])); $("r-codemsg").textContent=" Added."; $("r-code").value="";
+  }catch(e){ $("r-codemsg").textContent=" That code couldn't be read. Check it was copied in full."; }
+};
+
+/* ================= START ================= */
+if(location.hash==="#researcher"){
+  $("researcher").hidden=false; document.title="Researcher console";
+  sheetLoad($("r-status")); render();
+} else {
+  $("study").hidden=false;
+  IMAGES.forEach(x=>{ const i=new Image(); i.src=x.src; });  // preload so each artwork appears instantly
+  S = load() || newState();
+  if(FAST && !S.fastMarked){ S.fastMarked=true; }
+  persist(); go();
+}
+window.addEventListener("hashchange", ()=>location.reload());
+
+</script>
+</body>
+</html>
